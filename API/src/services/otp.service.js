@@ -3,34 +3,17 @@ const { sql, getPool } = require('../config/database');
 const { ApiError } = require('../utils/ApiError');
 const smsService = require('./sms.service');
 
-/**
- * OTP Verification Service
- * Interacts with dbo.SP_MobileOtpVerification_Create and dbo.SP_MobileOtpVerification_Verify
- */
 class OtpService {
-  /**
-   * Hashes an OTP code deterministically using SHA-256 for SQL procedure comparison.
-   * @param {string} otp 
-   * @returns {string} 64-char hex hash
-   */
   hashOtp(otp) {
     return crypto.createHash('sha256').update(String(otp).trim()).digest('hex');
   }
 
-  /**
-   * Generates a secure random 6-digit OTP, stores it via SP, and dispatches via SMS.
-   * @param {string} mobile 10-digit mobile number
-   * @param {string} [ipAddress]
-   * @param {string} [deviceInfo]
-   * @returns {Promise<{ requestId: string, expiresInSeconds: number, devOtp?: string }>}
-   */
   async generateAndSendOtp(mobile, ipAddress = null, deviceInfo = null) {
     const cleanMobile = String(mobile || '').replace(/\D/g, '').slice(-10);
     if (!cleanMobile || cleanMobile.length !== 10) {
       throw new ApiError(400, 'Invalid 10-digit mobile number.');
     }
 
-    // Generate random 6-digit OTP
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpHash = this.hashOtp(otp);
 
@@ -38,7 +21,6 @@ class OtpService {
 
     const pool = await getPool();
 
-    // Call official stored procedure: dbo.SP_MobileOtpVerification_Create
     const result = await pool
       .request()
       .input('CountryCode', sql.VarChar(5), '+91')
@@ -55,7 +37,6 @@ class OtpService {
       throw new ApiError(500, 'Failed to create OTP verification session.');
     }
 
-    // Dispatch SMS via SMS gateway
     await smsService.sendOtpSms(cleanMobile, otp);
 
     const isDev = process.env.NODE_ENV !== 'production';
@@ -64,18 +45,10 @@ class OtpService {
       requestId: created.RequestId,
       expiresInSeconds: created.ExpiresInSeconds || 600,
       otpExpiresAt: created.OtpExpiresAt,
-      // For developer convenience when testing without SMS delivery delay:
       ...(isDev ? { devOtp: otp } : {}),
     };
   }
 
-  /**
-   * Verifies the OTP using dbo.SP_MobileOtpVerification_Verify
-   * @param {string} requestId GUID returned from generateAndSendOtp
-   * @param {string} mobile 10-digit mobile number
-   * @param {string} otp 6-digit entered OTP
-   * @returns {Promise<boolean>}
-   */
   async verifyOtp(requestId, mobile, otp) {
     if (!requestId) {
       throw new ApiError(400, 'Request ID is required for OTP verification.');
@@ -91,7 +64,6 @@ class OtpService {
     const otpHash = this.hashOtp(otp);
     const pool = await getPool();
 
-    // Call official stored procedure: dbo.SP_MobileOtpVerification_Verify
     const result = await pool
       .request()
       .input('RequestId', sql.UniqueIdentifier, requestId)

@@ -23,9 +23,12 @@ export const API_ENDPOINTS = {
   },
   EXAM_CENTER: {
     CHECK_MOBILE: '/api/web/exam-center/check-mobile',
+    SEND_OTP: '/api/web/exam-center/send-otp',
+    VERIFY_OTP: '/api/web/exam-center/verify-otp',
     DASHBOARD: '/api/web/exam-center/dashboard',
     ATTENDANCE_SUMMARY: '/api/web/exam-center/attendance-summary',
     ATTENDANCE_STUDENTS: '/api/web/exam-center/attendance/students',
     ATTENDANCE_SAVE: '/api/web/exam-center/attendance/save',
+    OMR_DISPATCH: '/api/web/exam-center/omr-dispatch',
   },
 } as const;

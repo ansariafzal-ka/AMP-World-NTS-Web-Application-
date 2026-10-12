@@ -45,4 +45,8 @@ router.get('/attendance/students', examCenterController.getStudentsRoster);
 // POST /api/web/exam-center/attendance/save
 router.post('/attendance/save', examCenterController.saveStudentsAttendance);
 
+// GET & POST /api/web/exam-center/omr-dispatch
+router.get('/omr-dispatch', examCenterController.getOmrDispatch);
+router.post('/omr-dispatch', examCenterController.saveOmrDispatch);
+
 module.exports = router;

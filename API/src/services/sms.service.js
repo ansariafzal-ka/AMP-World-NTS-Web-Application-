@@ -1,60 +1,68 @@
-/**
- * SMS Gateway Service
- * Handles DLT-compliant SMS sending via SMSJust gateway.
- */
-class SmsService {
-  /**
-   * Sends an OTP SMS to a 10-digit mobile number.
-   * @param {string} mobile 10-digit mobile number
-   * @param {string} otp 4-6 digit OTP code
-   * @returns {Promise<{ success: boolean, data?: any, error?: string }>}
-   */
-  async sendOtpSms(mobile, otp) {
-    const cleanMobile = String(mobile || '').replace(/\D/g, '').slice(-10);
-    const baseUrl = process.env.SMS_BASE_URL || 'https://smsjust.com/sms/user/urlsms.php';
-    const apiKey = process.env.SMS_API_KEY;
-    const senderId = process.env.SMS_SENDER_ID || 'AMPNTS';
-    const templateId = process.env.SMS_DLT_TEMPLATE_ID;
+const SMS_BASE_URL = process.env.SMS_BASE_URL || 'http://smsjust.com/sms/user/urlsms.php';
+const SMS_API_KEY = process.env.SMS_API_KEY;
+const SMS_SENDER_ID = process.env.SMS_SENDER_ID;
+const SMS_DLT_TEMPLATE_ID = process.env.SMS_DLT_TEMPLATE_ID;
 
-    // Exact DLT-approved template text for Template ID 1107169951810880541
-    const message = `Your OTP is ${otp} to register/access AMP World App for the National Talent Search. OTP is valid for 10 minutes. Regards, Team AMP`;
+function buildOtpMessage(otp) {
+  return `Your OTP is ${otp} to register/access AMP World App for the National Talent Search. OTP is valid for 10 minutes. Regards, Team AMP`;
+}
 
-    console.log(`[SMS Service] Dispatching OTP to ${cleanMobile} via SMSJust (Sender: ${senderId}, Template: ${templateId})`);
+function toBareTenDigit(mobileNumber) {
+  const digitsOnly = String(mobileNumber || '').replace(/\D/g, '');
+  if (digitsOnly.length === 12 && digitsOnly.startsWith('91')) {
+    return digitsOnly.slice(2);
+  }
+  if (digitsOnly.length === 11 && digitsOnly.startsWith('0')) {
+    return digitsOnly.slice(1);
+  }
+  return digitsOnly.slice(-10);
+}
 
-    if (!apiKey) {
-      console.warn('[SMS Service] Warning: SMS_API_KEY not configured in .env. Logging OTP in dev console:', otp);
-      return { success: true, devMode: true, message: 'SMS_API_KEY not configured. OTP logged to console.' };
+async function sendOtpSms(mobileNumber, otp) {
+  if (!SMS_API_KEY || !SMS_SENDER_ID || !SMS_DLT_TEMPLATE_ID) {
+    console.log(`[SMS STUB] OTP for ${mobileNumber}: ${otp}`);
+    return { success: true, stub: true };
+  }
+
+  const destMobileNo = toBareTenDigit(mobileNumber);
+  const message = buildOtpMessage(otp);
+
+  const url = new URL(SMS_BASE_URL);
+  url.searchParams.set('apikey', SMS_API_KEY);
+  url.searchParams.set('senderid', SMS_SENDER_ID);
+  url.searchParams.set('message', message);
+  url.searchParams.set('dest_mobileno', destMobileNo);
+  url.searchParams.set('msgtype', 'txt');
+  url.searchParams.set('response', 'Y');
+  url.searchParams.set('dlttempid', SMS_DLT_TEMPLATE_ID);
+
+  const redactedUrl = url.toString().replace(SMS_API_KEY, 'REDACTED');
+  console.log('[SMS] Dispatching to:', redactedUrl);
+
+  try {
+    const response = await fetch(url.toString(), { method: 'GET' });
+    const responseText = await response.text();
+
+    console.log('[SMS] Provider response body:', responseText);
+
+    if (!response.ok) {
+      throw new Error(`SMS provider request failed: ${response.status} ${responseText}`);
     }
 
-    try {
-      const url = new URL(baseUrl);
-      url.searchParams.set('apikey', apiKey);
-      url.searchParams.set('dest_mobileno', cleanMobile);
-      url.searchParams.set('message', message);
-      url.searchParams.set('senderid', senderId);
-      url.searchParams.set('response', 'Y');
-      if (templateId) {
-        url.searchParams.set('template_id', templateId);
-        url.searchParams.set('templateid', templateId);
-      }
-
-      const response = await fetch(url.toString(), { method: 'GET' });
-      const responseText = await response.text();
-      console.log(`[SMS Service] Gateway response for ${cleanMobile}:`, responseText);
-
-      return {
-        success: true,
-        response: responseText,
-      };
-    } catch (error) {
-      console.error(`[SMS Service] Failed to send SMS to ${cleanMobile}:`, error.message);
-      // In development, do not completely block the flow if external SMS gateway has connectivity issues
-      return {
-        success: false,
-        error: error.message,
-      };
-    }
+    return { success: true, stub: false, providerResponse: responseText };
+  } catch (error) {
+    console.error(`[SMS] Failed to send SMS to ${destMobileNo}:`, error.message);
+    return { success: false, error: error.message };
   }
 }
 
-module.exports = new SmsService();
+class SmsService {
+  async sendOtpSms(mobile, otp) {
+    return sendOtpSms(mobile, otp);
+  }
+}
+
+const smsServiceInstance = new SmsService();
+smsServiceInstance.sendOtpSms = sendOtpSms;
+module.exports = smsServiceInstance;
+module.exports.sendOtpSms = sendOtpSms;

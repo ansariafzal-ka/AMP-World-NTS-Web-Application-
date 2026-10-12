@@ -16,7 +16,6 @@ import {
   OmrSheetSection,
   SeatingArrangementSection,
   AttendanceSheetSection,
-  AttendanceSummarySection,
   AmpOfficeAddressSection,
   AttendanceSummaryModal,
   WebAttendanceSheetModal,
@@ -85,11 +84,13 @@ export default function ExamCenterDashboardPreviewPage() {
                 capacityTotal={centre.capacityTotal}
               />
               <QuestionPapersSection />
-              <OmrSheetSection capacityAllocated={centre.capacityAllocated} />
+              <OmrSheetSection capacityAllocated={centre.capacityAllocated} centreCode={centre.code} />
               <SeatingArrangementSection />
-              <AttendanceSheetSection onOpenAttendanceSheet={handleOpenAttendanceSheet} />
-              <AttendanceSummarySection onOpenModal={() => setIsSummaryModalOpen(true)} />
-              <AmpOfficeAddressSection />
+              <AttendanceSheetSection
+                onOpenAttendanceSheet={handleOpenAttendanceSheet}
+                allocations={centre.allocations}
+              />
+              <AmpOfficeAddressSection centreCode={centre.code} />
             </>
           )}
         </div>

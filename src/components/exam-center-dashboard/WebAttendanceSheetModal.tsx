@@ -29,7 +29,7 @@ export default function WebAttendanceSheetModal({
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveSuccessMessage, setSaveSuccessMessage] = useState<string | null>(null);
 
-  const availableClasses = ["8", "9", "10", "XI & XII", "Senior College"];
+  const availableClasses = ["8", "9", "10", "Junior / Intermediate Colleges", "Senior / Degree Colleges"];
 
   useEffect(() => {
     setSelectedClass(initialClass);

@@ -1,6 +1,11 @@
 import React from "react";
 import SectionCard from "./SectionCard";
-import { DRIVE_DOWNLOAD_URL, VIDEO_ORIENTATION_URL } from "./dashboardData";
+import {
+  EXAM_CENTRE_INSTRUCTION_URL,
+  INVIGILATOR_INSTRUCTION_URL,
+  STUDENTS_INSTRUCTION_URL,
+  VIDEO_ORIENTATION_URL,
+} from "./dashboardData";
 
 export default function ExamGuidelinesSection() {
   return (
@@ -9,7 +14,7 @@ export default function ExamGuidelinesSection() {
         <div className="flex flex-wrap items-center justify-between gap-3 py-1.5 border-b border-zinc-100">
           <span>Exam Centre Instruction</span>
           <a
-            href={DRIVE_DOWNLOAD_URL}
+            href={EXAM_CENTRE_INSTRUCTION_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#3D0C13] hover:bg-[#2B080D] text-white shadow-2xs transition-colors cursor-pointer"
@@ -24,7 +29,7 @@ export default function ExamGuidelinesSection() {
         <div className="flex flex-wrap items-center justify-between gap-3 py-1.5 border-b border-zinc-100">
           <span>Students Instruction</span>
           <a
-            href={DRIVE_DOWNLOAD_URL}
+            href={STUDENTS_INSTRUCTION_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#3D0C13] hover:bg-[#2B080D] text-white shadow-2xs transition-colors cursor-pointer"
@@ -54,7 +59,7 @@ export default function ExamGuidelinesSection() {
         <div className="flex flex-wrap items-center justify-between gap-3 py-1.5">
           <span>Invigilator Instruction</span>
           <a
-            href={DRIVE_DOWNLOAD_URL}
+            href={INVIGILATOR_INSTRUCTION_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#3D0C13] hover:bg-[#2B080D] text-white shadow-2xs transition-colors cursor-pointer"

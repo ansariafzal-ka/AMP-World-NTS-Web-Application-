@@ -59,17 +59,20 @@ export default function ExamCentreTopBar() {
     router.push("/portal/login?portal=exam-centre");
   };
 
-  const displayName = session?.contactPerson || "Exam Centre User";
-  const displayCentre = session?.centreName || "Exam Centre";
+  const centreName = session?.centreName || "";
+  const displayName = session?.contactPerson || (session ? "Exam Centre User" : "");
+  const displaySubtitle = centreName ? `${centreName} - NTS overview` : "NTS overview";
 
   // Derive 2 letter avatar initials
   const initials = displayName
-    .split(" ")
-    .map((w) => w[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase() || "EC";
+    ? displayName
+        .split(" ")
+        .map((w) => w[0])
+        .filter(Boolean)
+        .slice(0, 2)
+        .join("")
+        .toUpperCase()
+    : "EC";
 
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-zinc-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-2xs shrink-0">
@@ -81,7 +84,7 @@ export default function ExamCentreTopBar() {
           Dashboard
         </h1>
         <p className="text-xs sm:text-[13px] text-zinc-400 font-normal mt-0.5">
-          {displayCentre} - NTS overview
+          {displaySubtitle}
         </p>
       </div>
 
@@ -129,7 +132,7 @@ export default function ExamCentreTopBar() {
                   {displayName}
                 </p>
                 <p className="text-[11px] text-zinc-500 truncate mt-0.5">
-                  {displayCentre}
+                  {centreName}
                 </p>
                 {session?.centreCode && (
                   <span className="inline-block mt-1 text-[10px] font-mono font-semibold text-[#A32A29] bg-[#A32A29]/10 px-2 py-0.5 rounded-md">

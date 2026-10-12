@@ -1,5 +1,54 @@
 # AMP National Talent Search (NTS) Web Application
 
+## Release Notes — Version 0.3.5 (Exam Centre Stored Procedures, SMS OTP & JWT Tenant-Isolation)
+**Release Date:** October 12, 2026
+
+---
+
+### 📌 Version 0.3.5 Overview
+**AMP NTS Web Application (v0.3.5)** completes the full backend and frontend authentication pipeline for the **Exam Centre Portal** (`/portal/login?portal=exam-centre` and `/portal/exam-centre/dashboard`). This release achieves 100% adherence to `AMP-NTS-PROJECT-ARCHITECTURE-2026.pdf` by eliminating all inline/raw SQL queries in favor of pure Microsoft SQL Server **Stored Procedures**, connects the live `AMPWorld_team` database, introduces an automated **SMSJust DLT OTP verification workflow**, issues cryptographically signed **JWT authentication tokens**, and enforces strict **tenant isolation** across exam centres.
+
+---
+
+### 🚀 What's New in Version 0.3.5
+
+#### 1. 100% Stored Procedures & Database Architecture
+* **Connected to Live Team Database:** Pointed backend environment to `AMPWorld_team` containing 1,544 verified exam centres and 905 observers.
+* **Eliminated Inline SQL:** Completely removed raw `.query(...)` calls from backend code, routing 100% of database access through stored procedures.
+* **Dedicated Stored Procedures (`database/exam_centre_sp.sql`):**
+  * `EXAMCENTRE.sp_ExamCentre_GetByMobile`: Unified lookup stored procedure that authenticates mobile numbers across both Centre In-charge (`EXAMCENTRE.ExamCentre`) and Observers (`EXAMCENTRE.ExamCentreObserver`).
+  * `EXAMCENTRE.sp_ExamCentre_GetByCode`: Resolves alphanumeric centre code or numeric ID and reuses the official `EXAMCENTRE.sp_ExamCentre_GetById`.
+* **Live Profile & Observers:** Full centre profile (Name, Address, District, State, Pincode, POC, Capacity) and Observer rosters are dynamically fetched via `EXAMCENTRE.sp_ExamCentre_GetById`.
+
+#### 2. End-to-End SMS OTP Workflow
+* **Database Stored Procedures Integration:**
+  * `dbo.SP_MobileOtpVerification_Create`: Generates unique GUID `RequestId`, hashes the 6-digit OTP with SHA-256, and sets a 10-minute expiry window.
+  * `dbo.SP_MobileOtpVerification_Verify`: Validates submitted OTP codes against the stored hash and enforces attempt limits.
+* **SMS Gateway Integration (`sms.service.js`):**
+  * Integrated SMSJust gateway API (`https://smsjust.com/sms/user/urlsms.php`) with `.env` credentials (`SMS_API_KEY`, `SMS_SENDER_ID=AMPNTS`, `SMS_DLT_TEMPLATE_ID=1107169951810880541`).
+  * Configured exact DLT-approved template text:
+    `"Your OTP is {#var#} to register/access AMP World App for the National Talent Search. OTP is valid for 10 minutes. Regards, Team AMP"`.
+* **API Endpoints:**
+  * `POST /api/web/exam-center/send-otp` (proxied by Next.js `/api/exam-center/send-otp`).
+  * `POST /api/web/exam-center/verify-otp` (proxied by Next.js `/api/exam-center/verify-otp`).
+
+#### 3. Cryptographic JWT Security & Tenant Isolation
+* **Token Issuance:** Upon successful OTP verification, the server issues a signed JWT containing `{ id, centreCode, centreName, role, phone }`.
+* **Strict Tenant Isolation:** In `examCenter.controller.js`, the dashboard endpoint strictly locks data retrieval to `req.user.centreCode` extracted from the verified token. URL parameters cannot override this, guaranteeing that Centre A cannot access Centre B's dashboard data.
+* **Automatic Header Injection:** `ApiClient` automatically retrieves `amp_auth_token` from `localStorage` and appends `Authorization: Bearer <token>` to all subsequent requests.
+
+#### 4. Frontend Login & Dashboard Modernization
+* **Portal Sign-in (`ExamCentreLoginContent.tsx`):**
+  * 10-digit mobile number input with real-time validation.
+  * 600-second OTP countdown timer with dynamic resend and clean error/success banners.
+  * Seamless session storage and redirect to the dashboard upon successful authentication.
+* **Exam Centre Dashboard (`/portal/exam-centre/dashboard`):**
+  * Displays live database details for the logged-in centre.
+  * Top navigation bar dynamically syncs with `{centreName} - NTS overview`.
+  * Preserves single-link sidebar with gold active indicator dot.
+
+---
+
 ## Release Notes — Version 0.3.4 (Interactive Online Mock Papers & Mock Papers Page Refinements)
 **Release Date:** October 7, 2026
 

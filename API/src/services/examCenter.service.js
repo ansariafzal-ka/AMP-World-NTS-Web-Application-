@@ -19,7 +19,6 @@ class ExamCenterService {
     let result;
     const numericId = parseInt(centreIdentifier, 10);
 
-    // If identifier is a numeric ID, call sp_ExamCentre_GetById
     if (!isNaN(numericId) && numericId > 0 && !String(centreIdentifier).startsWith('AMP') && !String(centreIdentifier).startsWith('NTS')) {
       result = await pool
         .request()
@@ -27,7 +26,6 @@ class ExamCenterService {
         .input('IncludeDeleted', sql.Bit, 0)
         .execute('EXAMCENTRE.sp_ExamCentre_GetById');
     } else {
-      // Alphanumeric code or string identifier - call official sp_ExamCentre_GetByCode
       result = await pool
         .request()
         .input('ExamCentreCode', sql.VarChar(50), String(centreIdentifier).trim())
@@ -43,6 +41,8 @@ class ExamCenterService {
     const observerRows = result.recordsets[1] || [];
     const allocationRows = result.recordsets[2] || [];
 
+    const totalFromAllocations = allocationRows.reduce((acc, row) => acc + (Number(row.Total) || 0), 0);
+
     return {
       id: centre.Id,
       code: centre.ExamCentreCode,
@@ -57,7 +57,7 @@ class ExamCenterService {
       pincode: centre.Pincode,
       mapUrl: centre.GoogleMapLink || '',
       googleMapLink: centre.GoogleMapLink || '',
-      capacityAllocated: centre.Registered || 0,
+      capacityAllocated: totalFromAllocations > 0 ? totalFromAllocations : (centre.Registered || 0),
       capacityTotal: centre.ApprovedCapacity || centre.Capacity || 0,
       observers: observerRows.map((obs) => ({
         id: obs.Id,
@@ -69,12 +69,13 @@ class ExamCenterService {
       allocations: allocationRows.map((row) => ({
         id: row.Id,
         classLabel: row.ClassLabel,
-        urdu: row.Urdu,
-        hindi: row.Hindi,
-        english: row.English,
-        gujarati: row.Gujarati,
-        bengali: row.Bengali,
-        total: row.Total,
+        urdu: isNaN(Number(row.Urdu)) ? (row.Urdu ?? 0) : Number(row.Urdu),
+        hindi: isNaN(Number(row.Hindi)) ? (row.Hindi ?? 0) : Number(row.Hindi),
+        english: isNaN(Number(row.English)) ? (row.English ?? 0) : Number(row.English),
+        gujarati: isNaN(Number(row.Gujarati)) ? (row.Gujarati ?? 0) : Number(row.Gujarati),
+        bengali: isNaN(Number(row.Bengali)) ? (row.Bengali ?? 0) : Number(row.Bengali),
+        tamil: isNaN(Number(row.Tamil)) ? (row.Tamil ?? 0) : Number(row.Tamil),
+        total: Number(row.Total) || 0,
       })),
     };
   }
@@ -211,7 +212,6 @@ class ExamCenterService {
     try {
       const pool = await getPool();
 
-      // Execute official stored procedure: EXAMCENTRE.sp_ExamCentre_GetByMobile
       const result = await pool
         .request()
         .input('Mobile', sql.VarChar(20), cleanMobile)
@@ -237,6 +237,120 @@ class ExamCenterService {
     }
 
     return { exists: false, message: 'Mobile number not registered with any Exam Centre.' };
+  }
+
+  async getOmrTracking(centreCode) {
+    if (!centreCode) {
+      throw new ApiError(400, 'Exam centre code is required.');
+    }
+    const pool = await getPool();
+    const result = await pool
+      .request()
+      .input('ExamCentreCode', sql.VarChar(50), String(centreCode).trim())
+      .execute('EXAMCENTRE.sp_ExamCentre_GetOmrTracking');
+
+    const row = result.recordset && result.recordset[0];
+    if (!row) {
+      return {
+        examCentreCode: centreCode,
+        hoDispatched: false,
+        hoDispatchDate: null,
+        hoSpocName: '',
+        hoVendorName: '',
+        hoTrackingNumber: '',
+        hoRemark: '',
+        centreReceived: false,
+        centreReceivedDate: null,
+        centreReceivedSpocName: '',
+        centreReceivedRemark: '',
+        centreDispatched: false,
+        centreDispatchDate: null,
+        centreSpocName: '',
+        centreVendorName: '',
+        centreTrackingNumber: '',
+        centreRemark: '',
+        hoReceived: false,
+        hoReceivedDate: null,
+        hoReceivedSpocName: '',
+        hoReceivedRemark: '',
+        updatedAt: null,
+      };
+    }
+
+    return {
+      examCentreCode: row.ExamCentreCode,
+      hoDispatched: !!row.HoDispatched,
+      hoDispatchDate: row.HoDispatchDate ? new Date(row.HoDispatchDate).toISOString().split('T')[0] : null,
+      hoSpocName: row.HoSpocName || '',
+      hoVendorName: row.HoVendorName || '',
+      hoTrackingNumber: row.HoTrackingNumber || '',
+      hoRemark: row.HoRemark || '',
+      centreReceived: !!row.CentreReceived,
+      centreReceivedDate: row.CentreReceivedDate ? new Date(row.CentreReceivedDate).toISOString().split('T')[0] : null,
+      centreReceivedSpocName: row.CentreReceivedSpocName || '',
+      centreReceivedRemark: row.CentreReceivedRemark || '',
+      centreDispatched: !!row.CentreDispatched,
+      centreDispatchDate: row.CentreDispatchDate ? new Date(row.CentreDispatchDate).toISOString().split('T')[0] : null,
+      centreSpocName: row.CentreSpocName || '',
+      centreVendorName: row.CentreVendorName || '',
+      centreTrackingNumber: row.CentreTrackingNumber || '',
+      centreRemark: row.CentreRemark || '',
+      hoReceived: !!row.HoReceived,
+      hoReceivedDate: row.HoReceivedDate ? new Date(row.HoReceivedDate).toISOString().split('T')[0] : null,
+      hoReceivedSpocName: row.HoReceivedSpocName || '',
+      hoReceivedRemark: row.HoReceivedRemark || '',
+      updatedAt: row.UpdatedAt,
+    };
+  }
+
+  async saveOmrReceipt(centreCode, { isReceived, receivedDate, spocPersonName, remark }, updatedByPhone = null) {
+    if (!centreCode) {
+      throw new ApiError(400, 'Exam centre code is required.');
+    }
+    const pool = await getPool();
+    await pool
+      .request()
+      .input('ExamCentreCode', sql.VarChar(50), String(centreCode).trim())
+      .input('CentreReceived', sql.Bit, isReceived ? 1 : 0)
+      .input('CentreReceivedDate', sql.Date, isReceived && receivedDate ? new Date(receivedDate) : null)
+      .input('CentreReceivedSpocName', sql.NVarChar(150), spocPersonName ? String(spocPersonName).trim() : null)
+      .input('CentreReceivedRemark', sql.NVarChar(500), remark ? String(remark).trim() : null)
+      .input('UpdatedByPhone', sql.VarChar(15), updatedByPhone ? String(updatedByPhone).trim() : null)
+      .execute('EXAMCENTRE.sp_ExamCentre_SaveOmrReceipt');
+
+    return this.getOmrTracking(centreCode);
+  }
+
+  async saveOmrReturnDispatch(centreCode, { isDispatched, dispatchDate, spocPersonName, vendorName, trackingNumber, remark }, updatedByPhone = null) {
+    if (!centreCode) {
+      throw new ApiError(400, 'Exam centre code is required.');
+    }
+    const pool = await getPool();
+    await pool
+      .request()
+      .input('ExamCentreCode', sql.VarChar(50), String(centreCode).trim())
+      .input('CentreDispatched', sql.Bit, isDispatched ? 1 : 0)
+      .input('CentreDispatchDate', sql.Date, isDispatched && dispatchDate ? new Date(dispatchDate) : null)
+      .input('CentreSpocName', sql.NVarChar(150), spocPersonName ? String(spocPersonName).trim() : null)
+      .input('CentreVendorName', sql.NVarChar(150), vendorName ? String(vendorName).trim() : null)
+      .input('CentreTrackingNumber', sql.VarChar(100), trackingNumber ? String(trackingNumber).trim() : null)
+      .input('CentreRemark', sql.NVarChar(500), remark ? String(remark).trim() : null)
+      .input('UpdatedByPhone', sql.VarChar(15), updatedByPhone ? String(updatedByPhone).trim() : null)
+      .execute('EXAMCENTRE.sp_ExamCentre_SaveOmrReturnDispatch');
+
+    return this.getOmrTracking(centreCode);
+  }
+
+  // Backward compatibility alias for legacy callers
+  async getOmrDispatch(centreCode) {
+    return this.getOmrTracking(centreCode);
+  }
+
+  async saveOmrDispatch(centreCode, payload, updatedByPhone = null) {
+    if (payload.isReceived !== undefined) {
+      return this.saveOmrReceipt(centreCode, payload, updatedByPhone);
+    }
+    return this.saveOmrReturnDispatch(centreCode, payload, updatedByPhone);
   }
 }
 

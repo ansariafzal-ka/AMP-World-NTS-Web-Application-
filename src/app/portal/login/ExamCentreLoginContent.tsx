@@ -21,9 +21,12 @@ export default function ExamCentreLoginContent() {
   const [mobileNumber, setMobileNumber] = useState("");
   const [step, setStep] = useState<"MOBILE" | "OTP">("MOBILE");
   const [otp, setOtp] = useState("");
+  const [requestId, setRequestId] = useState("");
+  const [, setCentreName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [resendTimer, setResendTimer] = useState(600);
   const [errorMessage, setErrorMessage] = useState("");
+  const [successNotice, setSuccessNotice] = useState("");
 
   // Timer countdown when on OTP step (600 seconds limit)
   useEffect(() => {
@@ -41,9 +44,10 @@ export default function ExamCentreLoginContent() {
     const val = e.target.value.replace(/\D/g, "").slice(0, 10);
     setMobileNumber(val);
     if (errorMessage) setErrorMessage("");
+    if (successNotice) setSuccessNotice("");
   };
 
-  // Submit Mobile -> Check DB -> Send OTP
+  // Submit Mobile -> Check DB & Send OTP via SMS
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (mobileNumber.length !== 10) {
@@ -52,44 +56,35 @@ export default function ExamCentreLoginContent() {
     }
 
     setErrorMessage("");
+    setSuccessNotice("");
     setIsLoading(true);
 
     try {
-      const res = await fetch("/api/exam-center/check-mobile", {
+      const res = await fetch("/api/exam-center/send-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mobile: mobileNumber }),
       });
 
       const data = await res.json();
-      const centreData = data?.data;
 
-      if (!centreData?.exists) {
-        setErrorMessage("Mobile number not registered with any Exam Centre.");
+      if (!res.ok || !data.success) {
+        setErrorMessage(data?.message || "Mobile number not registered with any Exam Centre.");
         setIsLoading(false);
         return;
       }
 
-      // Store centre info for session / header
-      if (typeof window !== "undefined") {
-        localStorage.setItem(
-          "amp_exam_centre_session",
-          JSON.stringify({
-            mobile: mobileNumber,
-            centreCode: centreData.centreCode || "AMPNTS25TG0644",
-            centreName: centreData.centreName || "Exam Centre",
-            contactPerson: centreData.contactPerson || "Exam Centre User",
-            role: centreData.role || "ExamCenter",
-          })
-        );
-      }
+      const session = data?.data;
+      setRequestId(session?.requestId || "");
+      if (session?.centreName) setCentreName(session.centreName);
 
       setStep("OTP");
-      setResendTimer(600);
+      setResendTimer(session?.expiresInSeconds || 600);
       setOtp("");
+      setSuccessNotice(`OTP sent successfully to +91 ${mobileNumber}`);
     } catch (err) {
-      console.error("Error verifying mobile:", err);
-      setErrorMessage("Unable to verify mobile number. Please check connection.");
+      console.error("Error sending OTP:", err);
+      setErrorMessage("Unable to send OTP. Please check your network connection.");
     } finally {
       setIsLoading(false);
     }
@@ -102,8 +97,8 @@ export default function ExamCentreLoginContent() {
     if (errorMessage) setErrorMessage("");
   };
 
-  // Verify OTP
-  const handleVerifyOtp = (e: React.FormEvent) => {
+  // Verify OTP -> Receive JWT Token -> Store Session -> Route to Dashboard
+  const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (otp.length < 4) {
       setErrorMessage("Please enter the complete OTP");
@@ -113,17 +108,76 @@ export default function ExamCentreLoginContent() {
     setErrorMessage("");
     setIsLoading(true);
 
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const res = await fetch("/api/exam-center/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requestId,
+          mobile: mobileNumber,
+          otp,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        setErrorMessage(data?.message || "Invalid or expired OTP. Please try again.");
+        setIsLoading(false);
+        return;
+      }
+
+      const { token, user } = data.data || {};
+
+      // Store JWT token and session details in localStorage
+      if (typeof window !== "undefined") {
+        if (token) {
+          localStorage.setItem("amp_auth_token", token);
+        }
+        if (user) {
+          localStorage.setItem("amp_exam_centre_session", JSON.stringify(user));
+        }
+      }
+
       router.push("/portal/exam-centre/dashboard");
-    }, 500);
+    } catch (err) {
+      console.error("Error verifying OTP:", err);
+      setErrorMessage("Verification failed. Please check connection and try again.");
+      setIsLoading(false);
+    }
   };
 
-  // Resend OTP (Reset back to 600 seconds)
-  const handleResendOtp = () => {
+  // Resend OTP
+  const handleResendOtp = async () => {
     if (resendTimer > 0) return;
-    setResendTimer(600);
     setErrorMessage("");
+    setSuccessNotice("");
+    setIsLoading(true);
+
+    try {
+      const res = await fetch("/api/exam-center/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mobile: mobileNumber }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        setErrorMessage(data?.message || "Failed to resend OTP.");
+        setIsLoading(false);
+        return;
+      }
+
+      setRequestId(data?.data?.requestId || "");
+      setResendTimer(data?.data?.expiresInSeconds || 600);
+      setSuccessNotice("New OTP sent successfully.");
+    } catch (err) {
+      console.error("Error resending OTP:", err);
+      setErrorMessage("Unable to resend OTP.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -212,6 +266,13 @@ export default function ExamCentreLoginContent() {
             {errorMessage && (
               <div className="mt-4 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold text-center">
                 {errorMessage}
+              </div>
+            )}
+
+            {/* Success Message Alert */}
+            {successNotice && !errorMessage && (
+              <div className="mt-4 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold text-center">
+                {successNotice}
               </div>
             )}
 

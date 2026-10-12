@@ -21,13 +21,11 @@ class ExamCenterController {
       throw new ApiError(400, 'Mobile number is required.');
     }
 
-    // 1. Check if the mobile is registered with any Exam Centre or Observer
     const centreCheck = await examCenterService.checkMobileExists(mobile);
     if (!centreCheck || !centreCheck.exists) {
       throw new ApiError(404, 'This mobile number is not registered with any Exam Centre or Observer.');
     }
 
-    // 2. Generate and store OTP in database via stored procedure & dispatch SMS
     const ipAddress = req.ip || req.headers['x-forwarded-for'];
     const deviceInfo = req.headers['user-agent'] || 'Web Portal';
     const otpSession = await otpService.generateAndSendOtp(mobile, ipAddress, deviceInfo);
@@ -47,11 +45,6 @@ class ExamCenterController {
     );
   });
 
-  /**
-   * POST /api/web/exam-center/verify-otp
-   * Validates OTP via SP dbo.SP_MobileOtpVerification_Verify,
-   * and issues signed JWT granting access strictly to this centre's data.
-   */
   verifyOtp = asyncHandler(async (req, res) => {
     const { requestId, mobile, otp } = req.body;
 
@@ -65,16 +58,13 @@ class ExamCenterController {
       throw new ApiError(400, 'OTP code is required.');
     }
 
-    // 1. Verify OTP using stored procedure
     await otpService.verifyOtp(requestId, mobile, otp);
 
-    // 2. Lookup registered user/centre details
     const centre = await examCenterService.checkMobileExists(mobile);
     if (!centre || !centre.exists) {
       throw new ApiError(404, 'Registered account details not found.');
     }
 
-    // 3. Issue cryptographic JWT token containing centreCode and role
     const payload = {
       id: centre.id,
       centreCode: centre.centreCode,
@@ -239,6 +229,107 @@ class ExamCenterController {
     return res
       .status(200)
       .json(new ApiResponse(200, result, 'Mobile number verified successfully.'));
+  });
+
+  getOmrDispatch = asyncHandler(async (req, res) => {
+    let targetCentreCode = null;
+
+    if (req.user && (req.user.role === 'ExamCenter' || req.user.role === 'Observer')) {
+      targetCentreCode = req.user.centreCode;
+    } else {
+      targetCentreCode = req.query.centreCode;
+    }
+
+    if (!targetCentreCode) {
+      throw new ApiError(400, 'Centre code is required to retrieve OMR dispatch details.');
+    }
+
+    const data = await examCenterService.getOmrDispatch(targetCentreCode);
+    return res
+      .status(200)
+      .json(new ApiResponse(200, data, 'OMR dispatch details retrieved successfully.'));
+  });
+
+  saveOmrDispatch = asyncHandler(async (req, res) => {
+    let targetCentreCode = null;
+    let userPhone = null;
+
+    if (req.user && (req.user.role === 'ExamCenter' || req.user.role === 'Observer')) {
+      targetCentreCode = req.user.centreCode;
+      userPhone = req.user.phone;
+    } else {
+      targetCentreCode = req.body.centreCode || req.query.centreCode;
+      userPhone = req.body.userPhone;
+    }
+
+    if (!targetCentreCode) {
+      throw new ApiError(400, 'Centre code is required to save OMR dispatch details.');
+    }
+
+    const payload = req.body;
+
+    // 1. Receipt Confirmation by Exam Centre (Stage 1)
+    if (payload.isReceived !== undefined) {
+      if (!payload.isReceived) {
+        throw new ApiError(400, 'OMR Received checkbox must be checked.');
+      }
+      if (!payload.receivedDate) {
+        throw new ApiError(400, 'Received Date is required.');
+      }
+      if (!payload.spocPersonName || !String(payload.spocPersonName).trim()) {
+        throw new ApiError(400, 'SPOC Person Name is required.');
+      }
+      if (!payload.remark || !String(payload.remark).trim()) {
+        throw new ApiError(400, 'Remark is required.');
+      }
+
+      const data = await examCenterService.saveOmrReceipt(
+        targetCentreCode,
+        {
+          isReceived: payload.isReceived,
+          receivedDate: payload.receivedDate,
+          spocPersonName: payload.spocPersonName,
+          remark: payload.remark,
+        },
+        userPhone
+      );
+
+      return res
+        .status(200)
+        .json(new ApiResponse(200, data, 'OMR receipt confirmed successfully.'));
+    }
+
+    // 2. Return Dispatch by Exam Centre (Stage 2)
+    const { isDispatched, dispatchDate, spocPersonName, vendorName, trackingNumber, remark } = payload;
+
+    if (!isDispatched) {
+      throw new ApiError(400, 'OMR Dispatched checkbox must be checked.');
+    }
+    if (!dispatchDate) {
+      throw new ApiError(400, 'Dispatch Date is required.');
+    }
+    if (!spocPersonName || !String(spocPersonName).trim()) {
+      throw new ApiError(400, 'SPOC Person Name is required.');
+    }
+    if (!vendorName || !String(vendorName).trim()) {
+      throw new ApiError(400, 'Vendor Name is required.');
+    }
+    if (!trackingNumber || !String(trackingNumber).trim()) {
+      throw new ApiError(400, 'Tracking Number is required.');
+    }
+    if (!remark || !String(remark).trim()) {
+      throw new ApiError(400, 'Remark is required.');
+    }
+
+    const data = await examCenterService.saveOmrReturnDispatch(
+      targetCentreCode,
+      { isDispatched, dispatchDate, spocPersonName, vendorName, trackingNumber, remark },
+      userPhone
+    );
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, data, 'OMR return dispatch details saved successfully.'));
   });
 }
 

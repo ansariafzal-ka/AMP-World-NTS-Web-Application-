@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>AMP NTS Web Application — Release Document v0.3.3</title>
+  <title>AMP NTS Web Application — Release Document v0.3.5</title>
   <style>
     @page {
       size: A4;
@@ -76,7 +76,7 @@
       border: 1px solid #e4e4e7;
       border-left: 3px solid #610D17;
       border-radius: 6px;
-      padding: 10px 14px;
+      padding: 12px 14px;
       margin-bottom: 14px;
       background: #fafafa;
     }
@@ -86,17 +86,17 @@
       color: #610D17;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
     .summary-list {
       margin: 0;
       padding-left: 16px;
       font-size: 10.5px;
       color: #3f3f46;
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .summary-list li {
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
     h2.section-heading {
       font-size: 12.5px;
@@ -111,8 +111,8 @@
     .module-item {
       border: 1px solid #e4e4e7;
       border-radius: 6px;
-      padding: 8px 12px;
-      margin-bottom: 6px;
+      padding: 9px 12px;
+      margin-bottom: 7px;
       background: #ffffff;
       page-break-inside: avoid;
     }
@@ -120,14 +120,20 @@
       font-size: 11.5px;
       font-weight: 700;
       color: #18181b;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
+    }
+    .module-desc {
+      font-size: 10px;
+      color: #52525b;
+      margin-bottom: 6px;
+      line-height: 1.4;
     }
     .files-list {
       display: flex;
       flex-direction: column;
-      gap: 2.5px;
+      gap: 3px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10px;
+      font-size: 9.5px;
     }
     .file-row {
       display: flex;
@@ -223,239 +229,144 @@
     <div class="meta-grid">
       <div class="meta-item">
         <strong>Release Name</strong>
-        <span>NTS 2026 Feature Updates &amp; Mock Papers Portal</span>
+        <span>Exam Centre Stored Procedures, SMS OTP &amp; JWT Tenancy</span>
       </div>
       <div class="meta-item">
         <strong>Release Version</strong>
-        <span class="version-badge">v0.3.4</span>
+        <span class="version-badge">v0.3.5</span>
       </div>
       <div class="meta-item">
         <strong>Release Date</strong>
-        <span>October 7, 2026</span>
+        <span>October 12, 2026</span>
       </div>
       <div class="meta-item">
-        <strong>Total Files</strong>
-        <span>40 (15 Added, 25 Modified)</span>
+        <strong>Total Impacted Files</strong>
+        <span>15 (4 Added, 11 Modified)</span>
       </div>
     </div>
   </div>
 
   <!-- Key Updates Summary -->
   <div class="summary-card">
-    <div class="summary-title">Summary of Key Features &amp; Updates</div>
+    <div class="summary-title">Summary of Key Features &amp; Architecture Upgrades</div>
     <ul class="summary-list">
-      <li><strong>Student's Instructions &amp; Guidelines:</strong> Standalone guidelines component with complete schedule, reporting times, prohibited items, and FAQs mounted on Home Page with QuickNav tab badge.</li>
-      <li><strong>Scholarships List Integration:</strong> Integrated direct link (<code>www.tinyurl.com/ampntsscholarshipslist</code>) to both Home Page and NTS Details scholarship cards.</li>
-      <li><strong>Be a Part of AMP NTS:</strong> Redesigned compact role coordination banner with dedicated contacts for Ms. Nasim Ma'am and Ms. Zainab Batool.</li>
-      <li><strong>Helpline &amp; Navigation Alignment:</strong> Repositioned top navbar Helpline redirection next to Institute Registration.</li>
-      <li><strong>Contact Page:</strong> Reordered sections to prioritize the Daily Helpline Meeting directly above Helpline Numbers.</li>
-      <li><strong>Mobilization &amp; Registration:</strong> Added MobilizationPartnerSection and streamlined exam center registration flows.</li>
-      <li><strong>Exam Center Dashboard &amp; Map Option:</strong> Updated Single Point of Contact label and added an optional "Map:" field rendering a direct Google Maps link if configured. Updated SQL Server schema, stored procedure, Express API, and dashboard data types.</li>
-      <li><strong>Global Portal Redirection:</strong> Updated navbar Login buttons (desktop &amp; mobile) to link to <code>/portal</code>, and added route redirect from <code>/login</code> to <code>/portal</code> in <code>next.config.ts</code>.</li>
-      <li><strong>Home Page NTS Video Embed:</strong> Updated the introductory YouTube embed with the official video (<code>SL7EeShaX0Q</code>) in <code>HomeVideoSection.tsx</code>.</li>
-      <li><strong>Practice Mock Papers Online &amp; Archive Modernization:</strong> Integrated 79 interactive Microsoft Forms practice tests across Schools (5 mediums), Junior Colleges, and Senior Colleges. Added <code>OnlineMockPapersSection.tsx</code> and <code>mockLinksData.ts</code>, modernized Mock Papers page cards, updated category titles, and cleaned up legacy sections.</li>
+      <li><strong>100% Stored Procedures Architecture:</strong> Connected to live SQL Server database (<code>AMPWorld_team</code>). Completely eliminated all inline and raw SQL <code>.query(...)</code> calls in compliance with <code>AMP-NTS-PROJECT-ARCHITECTURE-2026.pdf</code>.</li>
+      <li><strong>Unified Multi-Role Mobile Lookup:</strong> Deployed <code>EXAMCENTRE.sp_ExamCentre_GetByMobile</code> supporting authentication for Centre In-charges (<code>EXAMCENTRE.ExamCentre</code>) and Observers (<code>EXAMCENTRE.ExamCentreObserver</code>).</li>
+      <li><strong>Centre Code Resolution &amp; Profile Extraction:</strong> Deployed <code>EXAMCENTRE.sp_ExamCentre_GetByCode</code> delegating seamlessly to the official <code>EXAMCENTRE.sp_ExamCentre_GetById</code> to dynamically populate centre rosters and profile headers.</li>
+      <li><strong>DLT-Approved SMSJust OTP Gateway Integration:</strong> Integrated SMSJust API (<code>https://smsjust.com/sms/user/urlsms.php</code>) using registered Sender ID <code>AMPNTS</code>, DLT Template ID <code>1107169951810880541</code>, and verified message template.</li>
+      <li><strong>Secure OTP Storage &amp; Verification Procedures:</strong> Integrated <code>dbo.SP_MobileOtpVerification_Create</code> (SHA-256 OTP hashing and 10-minute expiry) and <code>dbo.SP_MobileOtpVerification_Verify</code>.</li>
+      <li><strong>Cryptographic JWT Issuance &amp; Tenancy Isolation:</strong> Issues signed JWT tokens (<code>{ id, centreCode, centreName, role, phone }</code>) upon OTP verification. Dashboard strictly enforces <code>req.user.centreCode</code> preventing unauthorized cross-tenant data access.</li>
+      <li><strong>Automated Bearer Token Client:</strong> Updated frontend <code>ApiClient</code> to automatically inject <code>Authorization: Bearer &lt;token&gt;</code> for all API requests.</li>
+      <li><strong>Modernized Login &amp; Dashboard UI:</strong> Implemented real OTP countdown timer (600s), resend mechanisms, instant verification, and dynamic top bar synchronization with the logged-in centre's official name.</li>
     </ul>
   </div>
 
   <h2 class="section-heading">Modules &amp; File Paths</h2>
 
-  <!-- Module 1 -->
+  <!-- Module 1: Stored Procedures & Database Scripts -->
   <div class="module-item">
-    <div class="module-title">1. NTS Details — Coaching Scholarships List &amp; Guidelines</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/components/nts-details/NTSDetailsContent.tsx</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Module 2 -->
-  <div class="module-item">
-    <div class="module-title">2. Participating Institution Page</div>
+    <div class="module-title">1. Database Stored Procedures &amp; Schemas</div>
+    <div class="module-desc">Production-grade SQL scripts for multi-role mobile lookup, code resolution, and table joins.</div>
     <div class="files-list">
       <div class="file-row">
         <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/app/(public)/Participating_Institution/layout.tsx</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/app/(public)/Participating_Institution/page.tsx</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Module 3 -->
-  <div class="module-item">
-    <div class="module-title">3. Student Registration Guide Page</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/app/(public)/Student_Registration_Guide/layout.tsx</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/app/(public)/Student_Registration_Guide/page.tsx</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Module 4 -->
-  <div class="module-item">
-    <div class="module-title">4. Become An Exam Centre / Center</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/app/(public)/Become_An_Exam_Centre/layout.tsx</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/app/(public)/Become_An_Exam_Centre/page.tsx</span>
+        <span class="file-path">database/exam_centre_sp.sql</span>
       </div>
       <div class="file-row">
         <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/app/(public)/Become_An_Exam_Center/page.tsx</span>
+        <span class="file-path">API/database/exam_centre_sp.sql</span>
       </div>
     </div>
   </div>
 
-  <!-- Module 5 -->
+  <!-- Module 2: Backend Services -->
   <div class="module-item">
-    <div class="module-title">5. Sponsorship &amp; Partnership Page</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/app/(public)/Sponsorship_And_Partnership/page.tsx</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/app/(public)/Sponsors_And_Partners/page.tsx</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/app/(public)/sponsors-and-partners/page.tsx</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/components/ui/TrainingPartnersSection.tsx</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Module 6 -->
-  <div class="module-item">
-    <div class="module-title">6. Important Dates &amp; Timeline</div>
+    <div class="module-title">2. Backend Services &amp; Gateway Connectors</div>
+    <div class="module-desc">SMSJust gateway connector, DLT template formatter, SHA-256 OTP generator/verifier, and SP-backed exam centre service.</div>
     <div class="files-list">
       <div class="file-row">
         <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/components/ui/DatesHero.tsx</span>
+        <span class="file-path">API/src/services/sms.service.js</span>
       </div>
       <div class="file-row">
         <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/components/ui/DatesTimeline.tsx</span>
+        <span class="file-path">API/src/services/otp.service.js</span>
       </div>
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/components/ui/DatesCTA.tsx</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Module 7 -->
-  <div class="module-item">
-    <div class="module-title">7. FAQs Data</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/components/faqs/FaqData.tsx</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Module 8 -->
-  <div class="module-item">
-    <div class="module-title">8. Home Page &amp; Navigation Components</div>
-    <div class="files-list">
-      <div class="file-row"><span class="badge badge-added">ADDED</span><span class="file-path">src/components/ui/ExamDayGuidelines.tsx</span></div>
-      <div class="file-row"><span class="badge badge-added">ADDED</span><span class="file-path">src/components/ui/MobilizationPartnerSection.tsx</span></div>
-      <div class="file-row"><span class="badge badge-added">ADDED</span><span class="file-path">src/components/ui/ParticipateInNTS.tsx</span></div>
-      <div class="file-row"><span class="badge badge-modified">MODIFIED</span><span class="file-path">src/app/page.tsx</span></div>
-      <div class="file-row"><span class="badge badge-modified">MODIFIED</span><span class="file-path">src/components/common/Ribbon.tsx</span></div>
-      <div class="file-row"><span class="badge badge-modified">MODIFIED</span><span class="file-path">src/components/layout/navbar.tsx</span></div>
-      <div class="file-row"><span class="badge badge-modified">MODIFIED</span><span class="file-path">src/components/layout/footer.tsx</span></div>
-      <div class="file-row"><span class="badge badge-modified">MODIFIED</span><span class="file-path">src/components/ui/ScholarshipsRewards.tsx</span></div>
-      <div class="file-row"><span class="badge badge-modified">MODIFIED</span><span class="file-path">src/components/ui/hero-section.tsx</span></div>
-      <div class="file-row"><span class="badge badge-modified">MODIFIED</span><span class="file-path">src/components/ui/HowToParticipate.tsx</span></div>
-      <div class="file-row"><span class="badge badge-modified">MODIFIED</span><span class="file-path">src/components/ui/HomeQuickNav.tsx</span></div>
-      <div class="file-row"><span class="badge badge-modified">MODIFIED</span><span class="file-path">src/components/ui/HomeVideoSection.tsx</span></div>
-      <div class="file-row"><span class="badge badge-modified">MODIFIED</span><span class="file-path">src/components/ui/NTSAtAGlance.tsx</span></div>
-      <div class="file-row"><span class="badge badge-modified">MODIFIED</span><span class="file-path">src/app/(public)/AMP_World_App/page.tsx</span></div>
-    </div>
-  </div>
-
-  <!-- Module 9 -->
-  <div class="module-item">
-    <div class="module-title">9. Contact Page</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/app/(public)/Contact/page.tsx</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Module 10 -->
-  <div class="module-item">
-    <div class="module-title">10. Routing Configuration &amp; Dynamic Slugs</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">next.config.ts</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/app/[slug]/page.tsx</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Module 11 -->
-  <div class="module-item">
-    <div class="module-title">11. Exam Center Dashboard &amp; Backend Services</div>
-    <div class="files-list">
       <div class="file-row">
         <span class="badge badge-modified">MODIFIED</span>
         <span class="file-path">API/src/services/examCenter.service.js</span>
       </div>
+    </div>
+  </div>
+
+  <!-- Module 3: Backend Controller & Routing -->
+  <div class="module-item">
+    <div class="module-title">3. API Controllers, Security &amp; Tenant Isolation</div>
+    <div class="module-desc">OTP dispatch/verify controller endpoints, JWT token generation, role binding, and tenant-locked dashboard retrieval.</div>
+    <div class="files-list">
       <div class="file-row">
         <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">database/exam_center_dashboard_schema.sql</span>
+        <span class="file-path">API/src/controllers/examCenter.controller.js</span>
       </div>
       <div class="file-row">
         <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/components/exam-center-dashboard/CentreDetailsSection.tsx</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/components/exam-center-dashboard/dashboardData.ts</span>
+        <span class="file-path">API/src/routes/web/examCenter.routes.js</span>
       </div>
     </div>
   </div>
 
-  <div class="module-card">
-    <div class="module-title">11. Mock Papers Practice Portal &amp; Downloads Archive</div>
-    <div class="file-list">
+  <!-- Module 4: Frontend Next.js API Routes -->
+  <div class="module-item">
+    <div class="module-title">4. Next.js App Router API Route Handlers</div>
+    <div class="module-desc">Proxy endpoints bridging Next.js frontend calls to Express backend with robust error propagation.</div>
+    <div class="files-list">
       <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/components/mock-papers/OnlineMockPapersSection.tsx</span>
+        <span class="badge badge-modified">MODIFIED</span>
+        <span class="file-path">src/app/api/exam-center/check-mobile/route.ts</span>
       </div>
       <div class="file-row">
         <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/components/mock-papers/mockLinksData.ts</span>
+        <span class="file-path">src/app/api/exam-center/send-otp/route.ts</span>
+      </div>
+      <div class="file-row">
+        <span class="badge badge-added">ADDED</span>
+        <span class="file-path">src/app/api/exam-center/verify-otp/route.ts</span>
       </div>
       <div class="file-row">
         <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/components/mock-papers/MockPapersContent.tsx</span>
+        <span class="file-path">src/lib/api/endpoints.ts</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Module 5: Frontend Portal UI -->
+  <div class="module-item">
+    <div class="module-title">5. Portal Authentication UI &amp; Exam Centre Dashboard</div>
+    <div class="module-desc">Mobile entry UI, 10-minute OTP countdown, JWT storage in localStorage, and dynamic centre dashboard header.</div>
+    <div class="files-list">
+      <div class="file-row">
+        <span class="badge badge-modified">MODIFIED</span>
+        <span class="file-path">src/app/portal/login/ExamCentreLoginContent.tsx</span>
+      </div>
+      <div class="file-row">
+        <span class="badge badge-modified">MODIFIED</span>
+        <span class="file-path">src/app/portal/exam-centre/dashboard/page.tsx</span>
+      </div>
+      <div class="file-row">
+        <span class="badge badge-modified">MODIFIED</span>
+        <span class="file-path">src/components/exam-centre/ExamCentreTopBar.tsx</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Module 6: Release Documentation -->
+  <div class="module-item">
+    <div class="module-title">6. Documentation &amp; Change Tracking</div>
+    <div class="module-desc">Comprehensive project release notes detailing architecture, security enhancements, and operational guides.</div>
+    <div class="files-list">
+      <div class="file-row">
+        <span class="badge badge-modified">MODIFIED</span>
+        <span class="file-path">RELEASE_NOTES.md</span>
       </div>
     </div>
   </div>
@@ -465,61 +376,37 @@
 
   <div class="manifest-card">
     <div class="manifest-header">
-      <span>SHARE ONLY THESE 40 FILES AT RELEASE TIME</span>
-      <span>Total: 40 (15 Added, 25 Modified)</span>
+      <span>FILES PACKAGED FOR RELEASE v0.3.5</span>
+      <span>Total: 15 (4 Added, 11 Modified)</span>
     </div>
     <div class="manifest-column">
       <div>
-        <div class="manifest-section-title">+ ADDED FILES (15)</div>
-        <div class="manifest-item added">+ src/app/(public)/Become_An_Exam_Centre/layout.tsx</div>
-        <div class="manifest-item added">+ src/app/(public)/Become_An_Exam_Centre/page.tsx</div>
-        <div class="manifest-item added">+ src/app/(public)/Participating_Institution/layout.tsx</div>
-        <div class="manifest-item added">+ src/app/(public)/Participating_Institution/page.tsx</div>
-        <div class="manifest-item added">+ src/app/(public)/Sponsors_And_Partners/page.tsx</div>
-        <div class="manifest-item added">+ src/app/(public)/Sponsorship_And_Partnership/page.tsx</div>
-        <div class="manifest-item added">+ src/app/(public)/Student_Registration_Guide/layout.tsx</div>
-        <div class="manifest-item added">+ src/app/(public)/Student_Registration_Guide/page.tsx</div>
-        <div class="manifest-item added">+ src/app/(public)/sponsors-and-partners/page.tsx</div>
-        <div class="manifest-item added">+ src/components/mock-papers/OnlineMockPapersSection.tsx</div>
-        <div class="manifest-item added">+ src/components/mock-papers/mockLinksData.ts</div>
-        <div class="manifest-item added">+ src/components/ui/ExamDayGuidelines.tsx</div>
-        <div class="manifest-item added">+ src/components/ui/MobilizationPartnerSection.tsx</div>
-        <div class="manifest-item added">+ src/components/ui/ParticipateInNTS.tsx</div>
-        <div class="manifest-item added">+ src/components/ui/TrainingPartnersSection.tsx</div>
+        <div class="manifest-section-title">+ ADDED FILES (4)</div>
+        <div class="manifest-item added">+ database/exam_centre_sp.sql</div>
+        <div class="manifest-item added">+ src/app/api/exam-center/send-otp/route.ts</div>
+        <div class="manifest-item added">+ src/app/api/exam-center/verify-otp/route.ts</div>
+        <div class="manifest-item added">+ RELEASE_DOC.html</div>
       </div>
       <div>
-        <div class="manifest-section-title">~ MODIFIED FILES (25)</div>
+        <div class="manifest-section-title">~ MODIFIED FILES (11)</div>
+        <div class="manifest-item mod">~ API/database/exam_centre_sp.sql</div>
+        <div class="manifest-item mod">~ API/src/controllers/examCenter.controller.js</div>
+        <div class="manifest-item mod">~ API/src/routes/web/examCenter.routes.js</div>
         <div class="manifest-item mod">~ API/src/services/examCenter.service.js</div>
-        <div class="manifest-item mod">~ database/exam_center_dashboard_schema.sql</div>
-        <div class="manifest-item mod">~ next.config.ts</div>
-        <div class="manifest-item mod">~ src/app/(public)/AMP_World_App/page.tsx</div>
-        <div class="manifest-item mod">~ src/app/(public)/Become_An_Exam_Center/page.tsx</div>
-        <div class="manifest-item mod">~ src/app/(public)/Contact/page.tsx</div>
-        <div class="manifest-item mod">~ src/app/[slug]/page.tsx</div>
-        <div class="manifest-item mod">~ src/app/page.tsx</div>
-        <div class="manifest-item mod">~ src/components/common/Ribbon.tsx</div>
-        <div class="manifest-item mod">~ src/components/exam-center-dashboard/CentreDetailsSection.tsx</div>
-        <div class="manifest-item mod">~ src/components/exam-center-dashboard/dashboardData.ts</div>
-        <div class="manifest-item mod">~ src/components/faqs/FaqData.tsx</div>
-        <div class="manifest-item mod">~ src/components/layout/footer.tsx</div>
-        <div class="manifest-item mod">~ src/components/layout/navbar.tsx</div>
-        <div class="manifest-item mod">~ src/components/mock-papers/MockPapersContent.tsx</div>
-        <div class="manifest-item mod">~ src/components/nts-details/NTSDetailsContent.tsx</div>
-        <div class="manifest-item mod">~ src/components/ui/DatesCTA.tsx</div>
-        <div class="manifest-item mod">~ src/components/ui/DatesHero.tsx</div>
-        <div class="manifest-item mod">~ src/components/ui/DatesTimeline.tsx</div>
-        <div class="manifest-item mod">~ src/components/ui/HomeQuickNav.tsx</div>
-        <div class="manifest-item mod">~ src/components/ui/HomeVideoSection.tsx</div>
-        <div class="manifest-item mod">~ src/components/ui/HowToParticipate.tsx</div>
-        <div class="manifest-item mod">~ src/components/ui/NTSAtAGlance.tsx</div>
-        <div class="manifest-item mod">~ src/components/ui/ScholarshipsRewards.tsx</div>
-        <div class="manifest-item mod">~ src/components/ui/hero-section.tsx</div>
+        <div class="manifest-item mod">~ API/src/services/otp.service.js</div>
+        <div class="manifest-item mod">~ API/src/services/sms.service.js</div>
+        <div class="manifest-item mod">~ RELEASE_NOTES.md</div>
+        <div class="manifest-item mod">~ src/app/api/exam-center/check-mobile/route.ts</div>
+        <div class="manifest-item mod">~ src/app/portal/exam-centre/dashboard/page.tsx</div>
+        <div class="manifest-item mod">~ src/app/portal/login/ExamCentreLoginContent.tsx</div>
+        <div class="manifest-item mod">~ src/components/exam-centre/ExamCentreTopBar.tsx</div>
+        <div class="manifest-item mod">~ src/lib/api/endpoints.ts</div>
       </div>
     </div>
   </div>
 
   <div class="footer-note">
-    AMP National Talent Search (NTS) 2026 Web Application &bull; Release Manifest &bull; Internal Use Only
+    AMP National Talent Search (NTS) 2026 Web Application &bull; Release Document v0.3.5 &bull; Association of Muslim Professionals
   </div>
 
 </body>

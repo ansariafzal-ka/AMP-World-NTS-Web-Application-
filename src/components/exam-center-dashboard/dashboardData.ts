@@ -30,6 +30,7 @@ export interface AllocationRow {
   english: string | number;
   gujarati: string | number;
   bengali: string | number;
+  tamil: string | number;
   total: number;
 }
 
@@ -165,11 +166,11 @@ export const SAMPLE_CENTRES: Record<string, CentreData> = {
 };
 
 export const DEFAULT_ALLOCATION_ROWS: AllocationRow[] = [
-  { classLabel: "8", urdu: 0, hindi: 3, english: 24, gujarati: 0, bengali: 0, total: 27 },
-  { classLabel: "9", urdu: 0, hindi: 0, english: 56, gujarati: 0, bengali: 0, total: 56 },
-  { classLabel: "10", urdu: 0, hindi: 0, english: 48, gujarati: 0, bengali: 0, total: 48 },
-  { classLabel: "XI & XII", urdu: 0, hindi: 0, english: 49, gujarati: 0, bengali: 0, total: 49 },
-  { classLabel: "Senior College", urdu: 0, hindi: "-", english: 3, gujarati: "-", bengali: "-", total: 3 },
+  { classLabel: "8th", urdu: 0, hindi: 0, english: 0, gujarati: 0, bengali: 0, tamil: 0, total: 0 },
+  { classLabel: "9th", urdu: 0, hindi: 0, english: 0, gujarati: 0, bengali: 0, tamil: 0, total: 0 },
+  { classLabel: "10th", urdu: 0, hindi: 0, english: 0, gujarati: 0, bengali: 0, tamil: 0, total: 0 },
+  { classLabel: "Junior / Intermediate Colleges", urdu: "-", hindi: "-", english: 0, gujarati: "-", bengali: "-", tamil: "-", total: 0 },
+  { classLabel: "Senior / Degree Colleges", urdu: "-", hindi: "-", english: 0, gujarati: "-", bengali: "-", tamil: "-", total: 0 },
 ];
 
 export const INITIAL_SUMMARY_DATA: AttendanceSummaryRow[] = [
@@ -181,6 +182,10 @@ export const INITIAL_SUMMARY_DATA: AttendanceSummaryRow[] = [
 ];
 
 export const DRIVE_DOWNLOAD_URL = "https://drive.google.com/drive/folders/181G2tsjfI4HCQXkcGi-J9uZYTAunB0iJ";
+export const EXAM_CENTRE_INSTRUCTION_URL = "https://drive.google.com/drive/folders/181G2tsjfI4HCQXkcGi-J9uZYTAunB0iJ";
+export const STUDENTS_INSTRUCTION_URL = "https://drive.google.com/drive/folders/1JLIund40i4ZL7H8n0msGGJTHb3x01IFp";
+export const INVIGILATOR_INSTRUCTION_URL = "https://drive.google.com/drive/folders/181G2tsjfI4HCQXkcGi-J9uZYTAunB0iJ";
+export const ATTENDANCE_FORMAT_SHEET_URL = "https://docs.google.com/spreadsheets/d/17Qu6d40-zrw1lafrx6LMIaj-p37p-8Nn/edit?gid=898174808#gid=898174808";
 export const VIDEO_ORIENTATION_URL = "https://tinyurl.com/HelplineAMPNTS";
 
 export const HEAD_OFFICE_DETAILS = {
