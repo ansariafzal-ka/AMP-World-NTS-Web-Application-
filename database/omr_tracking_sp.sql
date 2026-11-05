@@ -40,11 +40,13 @@ BEGIN
         CentreVendorName            NVARCHAR(150) NULL,
         CentreTrackingNumber        VARCHAR(100) NULL,
         CentreRemark                NVARCHAR(500) NULL,
+        CentreDispatchedCount       INT NULL,
 
         HoReceived                  BIT NOT NULL DEFAULT 0,
         HoReceivedDate              DATE NULL,
         HoReceivedSpocName          NVARCHAR(150) NULL,
         HoReceivedRemark            NVARCHAR(500) NULL,
+        HoReceivedCount             INT NULL,
 
         -- Audit Columns
         UpdatedByPhone              VARCHAR(15) NULL,
@@ -115,10 +117,12 @@ BEGIN
         CentreVendorName,
         CentreTrackingNumber,
         CentreRemark,
+        CentreDispatchedCount,
         HoReceived,
         HoReceivedDate,
         HoReceivedSpocName,
         HoReceivedRemark,
+        HoReceivedCount,
         UpdatedAt
     FROM EXAMCENTRE.ExamCentreOmrTracking
     WHERE ExamCentreCode = @ExamCentreCode;
@@ -183,14 +187,15 @@ GO
 -- Stage 2: Exam Centre confirms return dispatch of used OMR back to Head Office
 -- ==============================================================================
 CREATE OR ALTER PROCEDURE EXAMCENTRE.sp_ExamCentre_SaveOmrReturnDispatch
-    @ExamCentreCode       VARCHAR(50),
-    @CentreDispatched     BIT,
-    @CentreDispatchDate   DATE = NULL,
-    @CentreSpocName       NVARCHAR(150) = NULL,
-    @CentreVendorName     NVARCHAR(150) = NULL,
-    @CentreTrackingNumber VARCHAR(100) = NULL,
-    @CentreRemark         NVARCHAR(500) = NULL,
-    @UpdatedByPhone       VARCHAR(15) = NULL
+    @ExamCentreCode         VARCHAR(50),
+    @CentreDispatched       BIT,
+    @CentreDispatchDate     DATE = NULL,
+    @CentreSpocName         NVARCHAR(150) = NULL,
+    @CentreVendorName       NVARCHAR(150) = NULL,
+    @CentreTrackingNumber   VARCHAR(100) = NULL,
+    @CentreRemark           NVARCHAR(500) = NULL,
+    @CentreDispatchedCount  INT = NULL,
+    @UpdatedByPhone         VARCHAR(15) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -199,14 +204,15 @@ BEGIN
     BEGIN
         UPDATE EXAMCENTRE.ExamCentreOmrTracking
         SET 
-            CentreDispatched     = @CentreDispatched,
-            CentreDispatchDate   = CASE WHEN @CentreDispatched = 1 THEN @CentreDispatchDate ELSE NULL END,
-            CentreSpocName       = @CentreSpocName,
-            CentreVendorName     = @CentreVendorName,
-            CentreTrackingNumber = @CentreTrackingNumber,
-            CentreRemark         = @CentreRemark,
-            UpdatedByPhone       = ISNULL(@UpdatedByPhone, UpdatedByPhone),
-            UpdatedAt            = GETDATE()
+            CentreDispatched       = @CentreDispatched,
+            CentreDispatchDate     = CASE WHEN @CentreDispatched = 1 THEN @CentreDispatchDate ELSE NULL END,
+            CentreSpocName         = @CentreSpocName,
+            CentreVendorName       = @CentreVendorName,
+            CentreTrackingNumber   = @CentreTrackingNumber,
+            CentreRemark           = @CentreRemark,
+            CentreDispatchedCount  = CASE WHEN @CentreDispatched = 1 THEN @CentreDispatchedCount ELSE CentreDispatchedCount END,
+            UpdatedByPhone         = ISNULL(@UpdatedByPhone, UpdatedByPhone),
+            UpdatedAt              = GETDATE()
         WHERE ExamCentreCode = @ExamCentreCode;
     END
     ELSE
@@ -219,6 +225,7 @@ BEGIN
             CentreVendorName,
             CentreTrackingNumber,
             CentreRemark,
+            CentreDispatchedCount,
             UpdatedByPhone,
             UpdatedAt
         )
@@ -230,10 +237,11 @@ BEGIN
             @CentreVendorName,
             @CentreTrackingNumber,
             @CentreRemark,
+            @CentreDispatchedCount,
             @UpdatedByPhone,
             GETDATE()
         );
-    END
+    END;
 
     EXEC EXAMCENTRE.sp_ExamCentre_GetOmrTracking @ExamCentreCode = @ExamCentreCode;
 END;

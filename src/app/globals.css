@@ -29,6 +29,15 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Ensure inputs, textareas, and select elements always have dark, visible text */
+input, select, textarea {
+  color: #09090b;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #71717a;
+}
+
 /* Hide scrollbar for Chrome, Safari and Opera */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

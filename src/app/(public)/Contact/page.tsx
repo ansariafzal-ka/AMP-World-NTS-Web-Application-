@@ -73,7 +73,7 @@ export default function ContactPage() {
     "Syllabus & Exam Pattern",
     "Preparation Tips",
     "Rewards & Scholarships",
-    "Admit Card & Exam Day Guidelines",
+    "Hall Ticket & Exam Day Guidelines",
   ];
 
   return (

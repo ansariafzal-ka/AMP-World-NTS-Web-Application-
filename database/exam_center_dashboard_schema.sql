@@ -500,7 +500,7 @@ BEGIN
         StudentName NVARCHAR(150) NOT NULL,
         Gender NVARCHAR(20) NULL,
         Medium NVARCHAR(50) NULL,
-        IsPresent BIT NOT NULL DEFAULT 1, -- 1 = Present, 0 = Absent
+        IsPresent BIT NOT NULL DEFAULT 0, -- 1 = Present, 0 = Absent (Defaults to Absent)
         MarkedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
         MarkedBy NVARCHAR(150) NULL
     );
@@ -510,63 +510,189 @@ BEGIN
 END
 GO
 
--- 9.1 Seed Sample Students for Titan School (Class 8)
-IF NOT EXISTS (SELECT 1 FROM EXAMCENTRE.ExamCentreStudentAttendance WHERE ExamCentreCode = 'AMPNTS25TG0644' AND ClassLabel = '8')
-BEGIN
-    INSERT INTO EXAMCENTRE.ExamCentreStudentAttendance (ExamCentreCode, ClassLabel, RollNumber, StudentName, Gender, Medium, IsPresent) VALUES
-    ('AMPNTS25TG0644', '8', 'AMP26-TG0644-0801', 'Ayaan Mohammed Khan', 'Male', 'English', 1),
-    ('AMPNTS25TG0644', '8', 'AMP26-TG0644-0802', 'Fatima Zahra', 'Female', 'English', 1),
-    ('AMPNTS25TG0644', '8', 'AMP26-TG0644-0803', 'Zaid Abdullah', 'Male', 'Hindi', 1),
-    ('AMPNTS25TG0644', '8', 'AMP26-TG0644-0804', 'Mariam Siddiqui', 'Female', 'English', 0),
-    ('AMPNTS25TG0644', '8', 'AMP26-TG0644-0805', 'Syed Umar Farooq', 'Male', 'English', 1),
-    ('AMPNTS25TG0644', '8', 'AMP26-TG0644-0806', 'Ayesha Nooreen', 'Female', 'Hindi', 1),
-    ('AMPNTS25TG0644', '8', 'AMP26-TG0644-0807', 'Bilal Ahmed', 'Male', 'English', 1),
-    ('AMPNTS25TG0644', '8', 'AMP26-TG0644-0808', 'Sana Begum', 'Female', 'English', 1),
-    ('AMPNTS25TG0644', '8', 'AMP26-TG0644-0809', 'Hamza Qureshi', 'Male', 'Hindi', 0),
-    ('AMPNTS25TG0644', '8', 'AMP26-TG0644-0810', 'Zainab Parveen', 'Female', 'English', 1);
-END
-GO
-
+-- 9.1 Procedures for Live Web Attendance
 -- Procedure: Get Students For Web Attendance Roster
 CREATE OR ALTER PROCEDURE EXAMCENTRE.sp_ExamCentre_GetStudentsForAttendance
-    @ExamCentreCode VARCHAR(20),
-    @ClassLabel NVARCHAR(50)
+    @ExamCentreCode VARCHAR(50),
+    @ClassLabel     NVARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
 
+    DECLARE @CentreId INT = (
+        SELECT TOP 1 Id 
+        FROM EXAMCENTRE.ExamCentre 
+        WHERE (ExamCentreCode = @ExamCentreCode OR ExamCentreId = @ExamCentreCode OR Id = TRY_CAST(@ExamCentreCode AS INT))
+          AND IsDeleted = 0
+    );
+
     SELECT 
-        Id,
-        ExamCentreCode,
-        ClassLabel,
-        RollNumber,
-        StudentName,
-        Gender,
-        Medium,
-        IsPresent,
-        MarkedAt,
-        MarkedBy
-    FROM EXAMCENTRE.ExamCentreStudentAttendance
-    WHERE ExamCentreCode = @ExamCentreCode
-      AND ClassLabel = @ClassLabel
-    ORDER BY RollNumber ASC;
+        s.StudentRegistrationId AS Id,
+        ISNULL(s.HallTicketNumber, CONCAT('NTS26-', s.StudentRegistrationId)) AS RollNumber,
+        s.FullName              AS StudentName,
+        CASE 
+            WHEN s.GenderId = 1 THEN 'Male'
+            WHEN s.GenderId = 2 THEN 'Female'
+            ELSE 'Unspecified'
+        END AS Gender,
+        ISNULL(l.ExamLanguageName, 'English') AS Medium,
+        ISNULL(att.IsPresent, 0) AS IsPresent, -- Defaults to Absent (0) if not yet marked
+        att.MarkedAt,
+        att.MarkedBy
+    FROM STUDENT.Student s
+    LEFT JOIN MASTER.ExamLanguageMaster l 
+        ON l.ExamLanguageId = s.ExamLanguageId
+    LEFT JOIN EXAMCENTRE.ExamCentreStudentAttendance att 
+        ON (att.StudentRegistrationId = s.StudentRegistrationId OR att.RollNumber = s.HallTicketNumber)
+        AND (att.ExamCentreCode = @ExamCentreCode OR att.ExamCentreRefId = @CentreId)
+    WHERE (
+        s.ExamCentreCode = @ExamCentreCode 
+        OR (s.ExamCenterId = @CentreId AND @CentreId IS NOT NULL)
+    )
+    AND (s.IsDeleted = 0 OR s.IsDeleted IS NULL)
+    AND (
+        (@ClassLabel IN ('8', '8th') AND s.CurrentClassGradeYear IN ('8th', '8', 'VIII'))
+        OR (@ClassLabel IN ('9', '9th') AND s.CurrentClassGradeYear IN ('9th', '9', 'IX'))
+        OR (@ClassLabel IN ('10', '10th') AND s.CurrentClassGradeYear IN ('10th', '10', 'X'))
+        OR (@ClassLabel IN ('Junior / Intermediate Colleges', 'XI & XII', 'JR') 
+            AND s.CurrentClassGradeYear IN ('11th', '12th', '11', '12', 'XI', 'XII', 'Junior College', 'Junior / Intermediate Colleges'))
+        OR (@ClassLabel IN ('Senior / Degree Colleges', 'Senior College', 'SR') 
+            AND s.CurrentClassGradeYear IN ('First Year', 'Second Year', 'Third Year', 'Fourth Year', 'Senior College', 'Degree', 'Graduation', 'Senior / Degree Colleges'))
+    )
+    ORDER BY s.HallTicketNumber ASC, s.FullName ASC;
 END;
 GO
 
 -- Procedure: Save Student Attendance
 CREATE OR ALTER PROCEDURE EXAMCENTRE.sp_ExamCentre_SaveStudentAttendance
-    @Id INT,
-    @IsPresent BIT,
-    @MarkedBy NVARCHAR(150) = NULL
+    @ExamCentreCode         VARCHAR(50),
+    @ClassLabel             NVARCHAR(50),
+    @StudentRegistrationId  INT,
+    @RollNumber             NVARCHAR(50) = NULL,
+    @StudentName            NVARCHAR(150) = NULL,
+    @Gender                 NVARCHAR(20) = NULL,
+    @Medium                 NVARCHAR(50) = NULL,
+    @IsPresent              BIT,
+    @MarkedBy               NVARCHAR(150) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    UPDATE EXAMCENTRE.ExamCentreStudentAttendance
-    SET IsPresent = @IsPresent,
-        MarkedAt = GETDATE(),
-        MarkedBy = @MarkedBy
-    WHERE Id = @Id;
+    DECLARE @CentreId INT = (
+        SELECT TOP 1 Id 
+        FROM EXAMCENTRE.ExamCentre 
+        WHERE (ExamCentreCode = @ExamCentreCode OR ExamCentreId = @ExamCentreCode OR Id = TRY_CAST(@ExamCentreCode AS INT))
+          AND IsDeleted = 0
+    );
+
+    IF EXISTS (
+        SELECT 1 
+        FROM EXAMCENTRE.ExamCentreStudentAttendance 
+        WHERE (StudentRegistrationId = @StudentRegistrationId OR (RollNumber = @RollNumber AND @RollNumber IS NOT NULL))
+          AND (ExamCentreCode = @ExamCentreCode OR ExamCentreRefId = @CentreId)
+    )
+    BEGIN
+        UPDATE EXAMCENTRE.ExamCentreStudentAttendance
+        SET 
+            IsPresent = @IsPresent,
+            MarkedAt = GETDATE(),
+            MarkedBy = @MarkedBy
+        WHERE (StudentRegistrationId = @StudentRegistrationId OR (RollNumber = @RollNumber AND @RollNumber IS NOT NULL))
+          AND (ExamCentreCode = @ExamCentreCode OR ExamCentreRefId = @CentreId);
+    END
+    ELSE
+    BEGIN
+        INSERT INTO EXAMCENTRE.ExamCentreStudentAttendance (
+            ExamCentreRefId,
+            ExamCentreCode,
+            StudentRegistrationId,
+            ClassLabel,
+            RollNumber,
+            StudentName,
+            Gender,
+            Medium,
+            IsPresent,
+            MarkedAt,
+            MarkedBy
+        )
+        VALUES (
+            @CentreId,
+            @ExamCentreCode,
+            @StudentRegistrationId,
+            @ClassLabel,
+            @RollNumber,
+            @StudentName,
+            @Gender,
+            @Medium,
+            @IsPresent,
+            GETDATE(),
+            @MarkedBy
+        );
+    END
 END;
 GO
+
+-- Procedure: Get Prefilled Attendance Sheet for Offline Printing
+CREATE OR ALTER PROCEDURE EXAMCENTRE.sp_ExamCentre_GetAttendanceSheet
+    @ExamCentreCode VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CentreId INT = (
+        SELECT TOP 1 Id 
+        FROM EXAMCENTRE.ExamCentre 
+        WHERE (ExamCentreCode = @ExamCentreCode OR ExamCentreId = @ExamCentreCode OR Id = TRY_CAST(@ExamCentreCode AS INT))
+          AND IsDeleted = 0
+    );
+
+    -- 1. Centre Info
+    SELECT TOP 1
+        ec.ExamCentreCode,
+        ec.CentreName,
+        ec.ContactPerson AS SpocName,
+        (
+            SELECT COUNT(1)
+            FROM STUDENT.Student s
+            WHERE (s.ExamCentreCode = ec.ExamCentreCode OR s.ExamCenterId = ec.Id)
+              AND (s.IsDeleted = 0 OR s.IsDeleted IS NULL)
+        ) AS TotalAllotted
+    FROM EXAMCENTRE.ExamCentre ec
+    WHERE ec.Id = @CentreId;
+
+    -- 2. Students List sorted strictly by Class: 8 -> 9 -> 10 -> 11/12 -> Senior College
+    SELECT 
+        s.StudentRegistrationId,
+        s.FullName AS CandidateName,
+        ISNULL(s.ContactNumber, '') AS PhoneNumber,
+        ISNULL(c.CategoryName, CASE 
+            WHEN s.CurrentClassGradeYear IN ('8th', '8', 'VIII', '9th', '9', 'IX', '10th', '10', 'X') THEN 'School'
+            WHEN s.CurrentClassGradeYear IN ('11th', '12th', '11', '12', 'XI', 'XII', 'Junior College') THEN 'Junior College (10+2)'
+            ELSE 'Degree College'
+        END) AS Category,
+        s.CurrentClassGradeYear AS CurrentClass,
+        ISNULL(s.AadharNumber, '') AS AadhaarNo,
+        ISNULL(s.HallTicketNumber, CONCAT('NTS26-', s.StudentRegistrationId)) AS HallTicketNo
+    FROM STUDENT.Student s
+    LEFT JOIN MASTER.CategoryMaster c ON c.CategoryId = s.CategoryId
+    WHERE (
+        s.ExamCentreCode = @ExamCentreCode 
+        OR (s.ExamCenterId = @CentreId AND @CentreId IS NOT NULL)
+    )
+    AND (s.IsDeleted = 0 OR s.IsDeleted IS NULL)
+    ORDER BY 
+        CASE 
+            WHEN s.CurrentClassGradeYear IN ('8th', '8', 'VIII') THEN 1
+            WHEN s.CurrentClassGradeYear IN ('9th', '9', 'IX') THEN 2
+            WHEN s.CurrentClassGradeYear IN ('10th', '10', 'X') THEN 3
+            WHEN s.CurrentClassGradeYear IN ('11th', '11', 'XI', 'Junior College', 'Junior / Intermediate Colleges') THEN 4
+            WHEN s.CurrentClassGradeYear IN ('12th', '12', 'XII') THEN 5
+            WHEN s.CurrentClassGradeYear IN ('First Year', 'Second Year', 'Third Year', 'Fourth Year', 'Senior College', 'Degree', 'Graduation', 'Senior / Degree Colleges') THEN 6
+            ELSE 7
+        END,
+        ISNULL(s.HallTicketNumber, ''),
+        s.FullName;
+END;
+GO
+
 

@@ -42,11 +42,22 @@ router.post(
 // GET /api/web/exam-center/attendance/students
 router.get('/attendance/students', examCenterController.getStudentsRoster);
 
+// GET /api/web/exam-center/attendance/sheet
+router.get('/attendance/sheet', examCenterController.getAttendanceSheet);
+
 // POST /api/web/exam-center/attendance/save
 router.post('/attendance/save', examCenterController.saveStudentsAttendance);
+
+const adminExamCenterController = require('../../controllers/adminExamCenter.controller');
 
 // GET & POST /api/web/exam-center/omr-dispatch
 router.get('/omr-dispatch', examCenterController.getOmrDispatch);
 router.post('/omr-dispatch', examCenterController.saveOmrDispatch);
+
+// GET /api/web/exam-center/public-list
+router.get('/public-list', examCenterController.getPublicList);
+
+// GET /api/web/exam-center/global-config
+router.get('/global-config', adminExamCenterController.getGlobalConfig);
 
 module.exports = router;

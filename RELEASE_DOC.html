@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>AMP NTS Web Application — Release Document v0.3.5</title>
+  <title>AMP NTS Web Application — Release Document v0.4.0</title>
   <style>
     @page {
-      size: A4;
-      margin: 14mm 16mm 14mm 16mm;
+      size: A4 portrait;
+      margin: 10mm 12mm 10mm 12mm;
     }
     * {
       box-sizing: border-box;
@@ -17,396 +17,262 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: #18181b;
       background-color: #ffffff;
-      line-height: 1.45;
-      font-size: 11.5px;
+      line-height: 1.4;
+      font-size: 10px;
       margin: 0;
       padding: 0;
     }
     .header-card {
       border: 1.5px solid #610D17;
-      border-radius: 8px;
-      padding: 14px 18px;
+      border-radius: 6px;
+      padding: 12px 16px;
       background: linear-gradient(135deg, #fdf8f8 0%, #ffffff 100%);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .brand-eyebrow {
-      font-size: 9.5px;
+      font-size: 8.5px;
       font-weight: 800;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #610D17;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
     h1 {
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 800;
       color: #610D17;
-      margin: 0 0 10px 0;
+      margin: 0 0 6px 0;
     }
     .meta-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      padding-top: 10px;
+      padding-top: 6px;
       border-top: 1px solid #f0d5d8;
-      font-size: 11px;
+      font-size: 9.5px;
     }
     .meta-item strong {
       display: block;
       color: #71717a;
-      font-size: 9px;
+      font-size: 8px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       margin-bottom: 2px;
     }
     .meta-item span {
       font-weight: 700;
-      color: #18181b;
+      color: #27272a;
     }
-    .version-badge {
-      display: inline-block;
-      background-color: #610D17;
-      color: #ffffff;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 10.5px;
-      font-weight: 700;
-    }
-    .summary-card {
-      border: 1px solid #e4e4e7;
-      border-left: 3px solid #610D17;
-      border-radius: 6px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      background: #fafafa;
-    }
-    .summary-title {
-      font-size: 11px;
+    .section-title {
+      font-size: 11.5px;
       font-weight: 800;
-      color: #610D17;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
-    }
-    .summary-list {
-      margin: 0;
-      padding-left: 16px;
-      font-size: 10.5px;
-      color: #3f3f46;
-      line-height: 1.55;
-    }
-    .summary-list li {
-      margin-bottom: 4px;
-    }
-    h2.section-heading {
-      font-size: 12.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
       color: #610D17;
       border-bottom: 1.5px solid #610D17;
       padding-bottom: 3px;
-      margin: 14px 0 8px 0;
-    }
-    .module-item {
-      border: 1px solid #e4e4e7;
-      border-radius: 6px;
-      padding: 9px 12px;
-      margin-bottom: 7px;
-      background: #ffffff;
-      page-break-inside: avoid;
-    }
-    .module-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #18181b;
-      margin-bottom: 4px;
-    }
-    .module-desc {
-      font-size: 10px;
-      color: #52525b;
-      margin-bottom: 6px;
-      line-height: 1.4;
-    }
-    .files-list {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 9.5px;
-    }
-    .file-row {
-      display: flex;
-      align-items: center;
-    }
-    .badge {
-      display: inline-block;
-      font-size: 8px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 3px;
-      margin-right: 8px;
+      margin: 12px 0 8px 0;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      width: 58px;
-      text-align: center;
-      flex-shrink: 0;
     }
-    .badge-added {
-      background-color: #dcfce7;
-      color: #15803d;
-      border: 1px solid #bbf7d0;
+    .highlight-card {
+      background: #fafafa;
+      border: 1px solid #e4e4e7;
+      border-left: 3px solid #610D17;
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
     }
-    .badge-modified {
-      background-color: #fef3c7;
-      color: #b45309;
-      border: 1px solid #fde68a;
+    .highlight-card h3 {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #18181b;
+      margin: 0 0 4px 0;
     }
-    .file-path {
-      color: #1e293b;
-    }
-    .manifest-card {
-      border: 1px solid #e2e8f0;
-      background: #0f172a;
-      color: #f8fafc;
-      border-radius: 6px;
-      padding: 12px 14px;
-      margin-top: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    .highlight-card p {
+      margin: 0 0 4px 0;
+      color: #3f3f46;
       font-size: 9.5px;
-      line-height: 1.5;
-      page-break-inside: avoid;
     }
-    .manifest-header {
-      color: #94a3b8;
-      font-size: 10px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      border-bottom: 1px solid #334155;
-      padding-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .manifest-column {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    .manifest-section-title {
-      color: #38bdf8;
-      font-weight: 700;
-      margin-bottom: 3px;
-      font-size: 10px;
-    }
-    .manifest-item {
-      color: #cbd5e1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .manifest-item.added {
-      color: #86efac;
-    }
-    .manifest-item.mod {
-      color: #fde047;
-    }
-    .footer-note {
-      text-align: center;
-      margin-top: 14px;
+    .highlight-card ul {
+      margin: 0;
+      padding-left: 16px;
+      color: #3f3f46;
       font-size: 9px;
-      color: #a1a1aa;
-      border-top: 1px solid #e4e4e7;
-      padding-top: 6px;
+    }
+    .highlight-card li {
+      margin-bottom: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 9px;
+    }
+    th, td {
+      border: 1px solid #e4e4e7;
+      padding: 5px 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #f4f4f5;
+      color: #27272a;
+      font-weight: 700;
+    }
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 8.5px;
+      background-color: #f4f4f5;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #610D17;
+      font-weight: 600;
+    }
+    .instruction-step {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 9.5px;
+    }
+    .step-number {
+      background: #610D17;
+      color: #ffffff;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 8.5px;
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
 
-  <!-- Header Card -->
   <div class="header-card">
-    <div class="brand-eyebrow">Association of Muslim Professionals (AMP)</div>
-    <h1>NTS 2026 Release Document</h1>
+    <div class="brand-eyebrow">Association of Muslim Professionals • National Talent Search 2026</div>
+    <h1>Release Document — Public Exam Centres Directory & Dynamic Search</h1>
     <div class="meta-grid">
       <div class="meta-item">
-        <strong>Release Name</strong>
-        <span>Exam Centre Stored Procedures, SMS OTP &amp; JWT Tenancy</span>
-      </div>
-      <div class="meta-item">
         <strong>Release Version</strong>
-        <span class="version-badge">v0.3.5</span>
+        <span>v0.4.0</span>
       </div>
       <div class="meta-item">
         <strong>Release Date</strong>
-        <span>October 12, 2026</span>
+        <span>November 02, 2026</span>
       </div>
       <div class="meta-item">
-        <strong>Total Impacted Files</strong>
-        <span>15 (4 Added, 11 Modified)</span>
+        <strong>Target Database</strong>
+        <span>AMPWorld (MSSQL)</span>
+      </div>
+      <div class="meta-item">
+        <strong>Release Status</strong>
+        <span style="color: #059669;">Production Ready</span>
       </div>
     </div>
   </div>
 
-  <!-- Key Updates Summary -->
-  <div class="summary-card">
-    <div class="summary-title">Summary of Key Features &amp; Architecture Upgrades</div>
-    <ul class="summary-list">
-      <li><strong>100% Stored Procedures Architecture:</strong> Connected to live SQL Server database (<code>AMPWorld_team</code>). Completely eliminated all inline and raw SQL <code>.query(...)</code> calls in compliance with <code>AMP-NTS-PROJECT-ARCHITECTURE-2026.pdf</code>.</li>
-      <li><strong>Unified Multi-Role Mobile Lookup:</strong> Deployed <code>EXAMCENTRE.sp_ExamCentre_GetByMobile</code> supporting authentication for Centre In-charges (<code>EXAMCENTRE.ExamCentre</code>) and Observers (<code>EXAMCENTRE.ExamCentreObserver</code>).</li>
-      <li><strong>Centre Code Resolution &amp; Profile Extraction:</strong> Deployed <code>EXAMCENTRE.sp_ExamCentre_GetByCode</code> delegating seamlessly to the official <code>EXAMCENTRE.sp_ExamCentre_GetById</code> to dynamically populate centre rosters and profile headers.</li>
-      <li><strong>DLT-Approved SMSJust OTP Gateway Integration:</strong> Integrated SMSJust API (<code>https://smsjust.com/sms/user/urlsms.php</code>) using registered Sender ID <code>AMPNTS</code>, DLT Template ID <code>1107169951810880541</code>, and verified message template.</li>
-      <li><strong>Secure OTP Storage &amp; Verification Procedures:</strong> Integrated <code>dbo.SP_MobileOtpVerification_Create</code> (SHA-256 OTP hashing and 10-minute expiry) and <code>dbo.SP_MobileOtpVerification_Verify</code>.</li>
-      <li><strong>Cryptographic JWT Issuance &amp; Tenancy Isolation:</strong> Issues signed JWT tokens (<code>{ id, centreCode, centreName, role, phone }</code>) upon OTP verification. Dashboard strictly enforces <code>req.user.centreCode</code> preventing unauthorized cross-tenant data access.</li>
-      <li><strong>Automated Bearer Token Client:</strong> Updated frontend <code>ApiClient</code> to automatically inject <code>Authorization: Bearer &lt;token&gt;</code> for all API requests.</li>
-      <li><strong>Modernized Login &amp; Dashboard UI:</strong> Implemented real OTP countdown timer (600s), resend mechanisms, instant verification, and dynamic top bar synchronization with the logged-in centre's official name.</li>
+  <div class="section-title">1. Executive Summary & Highlights</div>
+
+  <div class="highlight-card">
+    <h3>1. Public Exam Centres Directory (/Exam_Centre_List)</h3>
+    <p>Provides a public, read-only directory page for candidates, parents, and institutions nationwide to view exam venues, cities, and appointed AMP Observers for NTS 2026.</p>
+    <ul>
+      <li><strong>Official Header Branding:</strong> Enlarged official NTS 2026 logo, clean title, and official subtitle description.</li>
+      <li><strong>Maroon Category Banner:</strong> Category coverage for Schools, Junior Colleges, Senior Colleges, and Exam Date (05th Dec 2026).</li>
+      <li><strong>Dynamic Debounced Search:</strong> 300ms instant auto-search on typing across Code, Name, City, or Observer with quick-clear button.</li>
+      <li><strong>Dynamic State Filter:</strong> Dropdown populated with all active Indian States hosting exam centres.</li>
+      <li><strong>Clean Table:</strong> Monospace centre codes, bold names, city, state, observer indicator, and server-side 25/page pagination.</li>
     </ul>
   </div>
 
-  <h2 class="section-heading">Modules &amp; File Paths</h2>
+  <div class="highlight-card">
+    <h3>2. Navigation & API Integration (100% Stored Procedures)</h3>
+    <ul>
+      <li><strong>Navbar:</strong> Added "Exam Centres List" under the "About NTS" dropdown for desktop and responsive mobile drawer navigation.</li>
+      <li><strong>Edge Proxy & Express Route:</strong> Added <code>/api/exam-center/public-list</code> and Express route <code>/api/web/exam-center/public-list</code>.</li>
+      <li><strong>Zero Inline SQL Queries:</strong> Controller and service layers strictly execute stored procedures. Result Set 1 returns centres and Result Set 2 returns states.</li>
+      <li><strong>Database Procedures:</strong> Packaged <code>EXAMCENTRE.sp_Public_GetExamCentresList</code> and standalone <code>EXAMCENTRE.sp_Public_GetExamCentresStates</code> in patch script.</li>
+    </ul>
+  </div>
 
-  <!-- Module 1: Stored Procedures & Database Scripts -->
-  <div class="module-item">
-    <div class="module-title">1. Database Stored Procedures &amp; Schemas</div>
-    <div class="module-desc">Production-grade SQL scripts for multi-role mobile lookup, code resolution, and table joins.</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">database/exam_centre_sp.sql</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">API/database/exam_centre_sp.sql</span>
-      </div>
+  <div class="section-title">2. File Manifest (v0.4.0 Patch)</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 25%;">Category</th>
+        <th style="width: 45%;">File Path</th>
+        <th style="width: 30%;">Action / Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Frontend Page</td>
+        <td><code>src/app/(public)/Exam_Centre_List/page.tsx</code></td>
+        <td>Public directory page with instant search & state filter</td>
+      </tr>
+      <tr>
+        <td>Proxy Route</td>
+        <td><code>src/app/api/exam-center/public-list/route.ts</code></td>
+        <td>Next.js proxy route for public directory queries</td>
+      </tr>
+      <tr>
+        <td>Navbar Component</td>
+        <td><code>src/components/layout/navbar.tsx</code></td>
+        <td>Added "Exam Centres List" under "About NTS" dropdown</td>
+      </tr>
+      <tr>
+        <td>Backend API</td>
+        <td><code>API/src/routes/web/examCenter.routes.js</code></td>
+        <td>Registered public endpoint /public-list</td>
+      </tr>
+      <tr>
+        <td>Backend Controller</td>
+        <td><code>API/src/controllers/examCenter.controller.js</code></td>
+        <td>Controller handler getPublicList</td>
+      </tr>
+      <tr>
+        <td>Backend Service</td>
+        <td><code>API/src/services/examCenter.service.js</code></td>
+        <td>Service fetching paginated centres and distinct states</td>
+      </tr>
+      <tr>
+        <td>Database Script</td>
+        <td><code>database/patch_v0.4.0_sp_Public_GetExamCentresList.sql</code></td>
+        <td>Standalone patch script for stored procedure</td>
+      </tr>
+      <tr>
+        <td>Static Asset</td>
+        <td><code>public/nts-logo-2026.webp</code></td>
+        <td>Official NTS 2026 header logo image</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-title">3. Deployment Instructions</div>
+
+  <div class="instruction-step">
+    <div class="step-number">1</div>
+    <div>
+      <strong>Database Update (Target: AMPWorld)</strong><br />
+      Execute <code>database/patch_v0.4.0_sp_Public_GetExamCentresList.sql</code> against MSSQL server on database <code>AMPWorld</code>.
     </div>
   </div>
 
-  <!-- Module 2: Backend Services -->
-  <div class="module-item">
-    <div class="module-title">2. Backend Services &amp; Gateway Connectors</div>
-    <div class="module-desc">SMSJust gateway connector, DLT template formatter, SHA-256 OTP generator/verifier, and SP-backed exam centre service.</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">API/src/services/sms.service.js</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">API/src/services/otp.service.js</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">API/src/services/examCenter.service.js</span>
-      </div>
+  <div class="instruction-step">
+    <div class="step-number">2</div>
+    <div>
+      <strong>Extract Patch Files</strong><br />
+      Extract <code>AMP_NTS_Update_v0.4.0.zip</code> into the web application root directory to deploy the updated frontend and backend files.
     </div>
   </div>
 
-  <!-- Module 3: Backend Controller & Routing -->
-  <div class="module-item">
-    <div class="module-title">3. API Controllers, Security &amp; Tenant Isolation</div>
-    <div class="module-desc">OTP dispatch/verify controller endpoints, JWT token generation, role binding, and tenant-locked dashboard retrieval.</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">API/src/controllers/examCenter.controller.js</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">API/src/routes/web/examCenter.routes.js</span>
-      </div>
+  <div class="instruction-step">
+    <div class="step-number">3</div>
+    <div>
+      <strong>Restart API & Rebuild Frontend</strong><br />
+      Restart the Express API (<code>pm2 restart amp-api</code>) and run Next.js build (<code>npm run build && pm2 restart amp-web</code>).
     </div>
-  </div>
-
-  <!-- Module 4: Frontend Next.js API Routes -->
-  <div class="module-item">
-    <div class="module-title">4. Next.js App Router API Route Handlers</div>
-    <div class="module-desc">Proxy endpoints bridging Next.js frontend calls to Express backend with robust error propagation.</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/app/api/exam-center/check-mobile/route.ts</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/app/api/exam-center/send-otp/route.ts</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-added">ADDED</span>
-        <span class="file-path">src/app/api/exam-center/verify-otp/route.ts</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/lib/api/endpoints.ts</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Module 5: Frontend Portal UI -->
-  <div class="module-item">
-    <div class="module-title">5. Portal Authentication UI &amp; Exam Centre Dashboard</div>
-    <div class="module-desc">Mobile entry UI, 10-minute OTP countdown, JWT storage in localStorage, and dynamic centre dashboard header.</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/app/portal/login/ExamCentreLoginContent.tsx</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/app/portal/exam-centre/dashboard/page.tsx</span>
-      </div>
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">src/components/exam-centre/ExamCentreTopBar.tsx</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Module 6: Release Documentation -->
-  <div class="module-item">
-    <div class="module-title">6. Documentation &amp; Change Tracking</div>
-    <div class="module-desc">Comprehensive project release notes detailing architecture, security enhancements, and operational guides.</div>
-    <div class="files-list">
-      <div class="file-row">
-        <span class="badge badge-modified">MODIFIED</span>
-        <span class="file-path">RELEASE_NOTES.md</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Consolidated File List -->
-  <h2 class="section-heading">Consolidated File List for Merging</h2>
-
-  <div class="manifest-card">
-    <div class="manifest-header">
-      <span>FILES PACKAGED FOR RELEASE v0.3.5</span>
-      <span>Total: 15 (4 Added, 11 Modified)</span>
-    </div>
-    <div class="manifest-column">
-      <div>
-        <div class="manifest-section-title">+ ADDED FILES (4)</div>
-        <div class="manifest-item added">+ database/exam_centre_sp.sql</div>
-        <div class="manifest-item added">+ src/app/api/exam-center/send-otp/route.ts</div>
-        <div class="manifest-item added">+ src/app/api/exam-center/verify-otp/route.ts</div>
-        <div class="manifest-item added">+ RELEASE_DOC.html</div>
-      </div>
-      <div>
-        <div class="manifest-section-title">~ MODIFIED FILES (11)</div>
-        <div class="manifest-item mod">~ API/database/exam_centre_sp.sql</div>
-        <div class="manifest-item mod">~ API/src/controllers/examCenter.controller.js</div>
-        <div class="manifest-item mod">~ API/src/routes/web/examCenter.routes.js</div>
-        <div class="manifest-item mod">~ API/src/services/examCenter.service.js</div>
-        <div class="manifest-item mod">~ API/src/services/otp.service.js</div>
-        <div class="manifest-item mod">~ API/src/services/sms.service.js</div>
-        <div class="manifest-item mod">~ RELEASE_NOTES.md</div>
-        <div class="manifest-item mod">~ src/app/api/exam-center/check-mobile/route.ts</div>
-        <div class="manifest-item mod">~ src/app/portal/exam-centre/dashboard/page.tsx</div>
-        <div class="manifest-item mod">~ src/app/portal/login/ExamCentreLoginContent.tsx</div>
-        <div class="manifest-item mod">~ src/components/exam-centre/ExamCentreTopBar.tsx</div>
-        <div class="manifest-item mod">~ src/lib/api/endpoints.ts</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="footer-note">
-    AMP National Talent Search (NTS) 2026 Web Application &bull; Release Document v0.3.5 &bull; Association of Muslim Professionals
   </div>
 
 </body>

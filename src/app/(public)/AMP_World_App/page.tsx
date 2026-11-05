@@ -49,7 +49,7 @@ export default function AMPWorldAppPage() {
       ),
     },
     {
-      title: "Digital Hall Ticket & Admit Card",
+      title: "Digital Hall Ticket",
       description:
         "Receive roll numbers, examination venue allotment, and digital hall tickets delivered securely inside the app.",
       icon: (

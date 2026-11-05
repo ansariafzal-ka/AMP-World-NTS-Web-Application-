@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { StudentAttendanceItem, SAMPLE_STUDENT_ROSTERS } from "./dashboardData";
+import { StudentAttendanceItem } from "./dashboardData";
 import { apiClient } from "@/lib/api/client";
 import { API_ENDPOINTS } from "@/lib/api/endpoints";
 
@@ -49,23 +49,21 @@ export default function WebAttendanceSheetModal({
           statusCode: number;
           data: StudentAttendanceItem[];
           message: string;
-        }>(`${API_ENDPOINTS.EXAM_CENTER.ATTENDANCE_STUDENTS}?centreCode=${centreCode}&class=${encodeURIComponent(selectedClass)}`);
+        }>(`${API_ENDPOINTS.EXAM_CENTER.ATTENDANCE_STUDENTS}?centreCode=${encodeURIComponent(centreCode)}&class=${encodeURIComponent(selectedClass)}`);
 
-        if (isMounted && response?.data && response.data.length > 0) {
-          setStudents(response.data);
+        if (isMounted) {
+          if (Array.isArray(response?.data)) {
+            setStudents(response.data);
+          } else {
+            setStudents([]);
+          }
           return;
         }
       } catch (err) {
-        console.warn("Backend API not reachable for student roster, using sample data:", err);
-      }
-
-      // Fallback to sample data
-      if (isMounted) {
-        const fallback = SAMPLE_STUDENT_ROSTERS[selectedClass] || SAMPLE_STUDENT_ROSTERS["8"] || [];
-        setStudents(JSON.parse(JSON.stringify(fallback)));
-      }
-      if (isMounted) {
-        setIsLoading(false);
+        console.warn("Failed to fetch student roster from backend:", err);
+        if (isMounted) {
+          setStudents([]);
+        }
       }
     }
 
@@ -152,7 +150,7 @@ export default function WebAttendanceSheetModal({
         <div className="bg-[#3D0C13] px-5 sm:px-6 py-4 flex items-center justify-between text-white shrink-0">
           <div>
             <h3 className="text-sm sm:text-base font-bold uppercase tracking-wider">
-              ONLINE ATTENDANCE SHEET — WEB FORM
+              ONLINE ATTENDANCE SHEET
             </h3>
             <p className="text-xs text-rose-200/90 font-medium mt-0.5">
               Centre: <span className="font-bold text-white">{centreName}</span> ({centreCode})
@@ -185,7 +183,7 @@ export default function WebAttendanceSheetModal({
                     : "bg-white text-zinc-700 hover:bg-zinc-200/80 border border-zinc-200"
                 }`}
               >
-                {cls.includes("XI") || cls.includes("Senior") ? cls : `Class ${cls}`}
+                {cls.includes("Junior") || cls.includes("Senior") || cls.includes("XI") ? cls : `Class ${cls}`}
               </button>
             ))}
           </div>
@@ -261,7 +259,9 @@ export default function WebAttendanceSheetModal({
             </div>
           ) : filteredStudents.length === 0 ? (
             <div className="py-12 text-center text-xs sm:text-sm text-zinc-500">
-              No students found matching your criteria.
+              {searchQuery
+                ? "No students found matching your search."
+                : "No registered students found for this class in your exam centre."}
             </div>
           ) : (
             <div className="overflow-x-auto border border-zinc-200 rounded-xl">

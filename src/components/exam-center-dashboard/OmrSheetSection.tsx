@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import SectionCard from "./SectionCard";
-import { DRIVE_DOWNLOAD_URL } from "./dashboardData";
+import { OMR_INSTRUCTIONS_URL } from "./dashboardData";
 
 interface OmrSheetSectionProps {
   capacityAllocated: number;
@@ -14,12 +14,13 @@ export default function OmrSheetSection({
   centreCode,
 }: OmrSheetSectionProps) {
   // 1. Admin OMR Dispatch Details (Provided by Admin - View Only on Exam Centre Dashboard)
-  const [adminDispatched, setAdminDispatched] = useState<boolean>(true);
-  const [adminDispatchDate, setAdminDispatchDate] = useState<string>("2026-10-12");
-  const [adminSpocPersonName, setAdminSpocPersonName] = useState<string>("Ansari Mohammed Afzal");
-  const [adminVendorName, setAdminVendorName] = useState<string>("Speed Post");
-  const [adminTrackingNumber, setAdminTrackingNumber] = useState<string>("123456789012");
-  const [adminRemark, setAdminRemark] = useState<string>("Nothing");
+  const [adminDispatched, setAdminDispatched] = useState<boolean>(false);
+  const [adminDispatchDate, setAdminDispatchDate] = useState<string>("");
+  const [adminSpocPersonName, setAdminSpocPersonName] = useState<string>("");
+  const [adminVendorName, setAdminVendorName] = useState<string>("");
+  const [adminTrackingNumber, setAdminTrackingNumber] = useState<string>("");
+  const [adminRemark, setAdminRemark] = useState<string>("");
+  const [adminTotalOmrSent, setAdminTotalOmrSent] = useState<string | number>("");
 
   // 2. Exam Centre OMR Received Details (Confirmed by Exam Centre)
   const [isReceived, setIsReceived] = useState<boolean>(false);
@@ -30,9 +31,40 @@ export default function OmrSheetSection({
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState<string>("");
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [sampleOmrUrl, setSampleOmrUrl] = useState<string>("");
+  const [actualOmrUrl, setActualOmrUrl] = useState<string>("");
+  const [howToUseOmrUrl, setHowToUseOmrUrl] = useState<string>(OMR_INSTRUCTIONS_URL);
+
+  const showAvailableSoonMessage = (featureName: string) => {
+    setToastMessage(`${featureName} will be available soon`);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === `${featureName} will be available soon` ? null : prev));
+    }, 3500);
+  };
 
   useEffect(() => {
     let isMounted = true;
+
+    async function fetchGlobalConfig() {
+      try {
+        const res = await fetch("/api/exam-center/global-config", { cache: "no-store" });
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data) && isMounted) {
+          const sampleItem = json.data.find((c: { ConfigKey: string; ConfigValue: string }) => c.ConfigKey === "SAMPLE_OMR_URL");
+          if (sampleItem && sampleItem.ConfigValue) setSampleOmrUrl(sampleItem.ConfigValue.trim());
+
+          const actualItem = json.data.find((c: { ConfigKey: string; ConfigValue: string }) => c.ConfigKey === "ACTUAL_OMR_URL");
+          if (actualItem && actualItem.ConfigValue) setActualOmrUrl(actualItem.ConfigValue.trim());
+
+          const howToUseItem = json.data.find((c: { ConfigKey: string; ConfigValue: string }) => c.ConfigKey === "HOW_TO_USE_OMR_URL");
+          if (howToUseItem && howToUseItem.ConfigValue) setHowToUseOmrUrl(howToUseItem.ConfigValue.trim());
+        }
+      } catch {
+        // Fall back gracefully
+      }
+    }
+    fetchGlobalConfig();
 
     async function fetchDispatchStatus() {
       if (!centreCode) return;
@@ -50,24 +82,20 @@ export default function OmrSheetSection({
           const json = await res.json();
           const data = json.data || json;
           if (isMounted && data) {
-            if (data.hoDispatched !== undefined || data.adminDispatched !== undefined) {
-              setAdminDispatched(!!(data.hoDispatched ?? data.adminDispatched));
-            }
-            if (data.hoDispatchDate || data.adminDispatchDate) {
-              setAdminDispatchDate(data.hoDispatchDate || data.adminDispatchDate);
-            }
-            if (data.hoSpocName || data.adminSpocPersonName) {
-              setAdminSpocPersonName(data.hoSpocName || data.adminSpocPersonName);
-            }
-            if (data.hoVendorName || data.adminVendorName) {
-              setAdminVendorName(data.hoVendorName || data.adminVendorName);
-            }
-            if (data.hoTrackingNumber || data.adminTrackingNumber) {
-              setAdminTrackingNumber(data.hoTrackingNumber || data.adminTrackingNumber);
-            }
-            if (data.hoRemark || data.adminRemark) {
-              setAdminRemark(data.hoRemark || data.adminRemark);
-            }
+            setAdminDispatched(!!(data.hoDispatched ?? data.adminDispatched ?? false));
+            setAdminDispatchDate(data.hoDispatchDate || data.adminDispatchDate || "");
+            setAdminSpocPersonName(data.hoSpocName || data.adminSpocPersonName || "");
+            setAdminVendorName(data.hoVendorName || data.adminVendorName || "");
+            setAdminTrackingNumber(data.hoTrackingNumber || data.adminTrackingNumber || "");
+            setAdminRemark(data.hoRemark || data.adminRemark || "");
+            setAdminTotalOmrSent(
+              data.hoDispatchedCount ??
+              data.hoTotalOmrSent ??
+              data.totalOmrSent ??
+              data.omrDispatchedCount ??
+              data.totalDispatched ??
+              ""
+            );
 
             if (data.centreReceived !== undefined) {
               setIsReceived(!!data.centreReceived);
@@ -104,7 +132,7 @@ export default function OmrSheetSection({
     // Mandatory Validation
     if (!isReceived) {
       setSaveStatus("error");
-      setStatusMessage("Please check 'OMR Received' to confirm receipt.");
+      setStatusMessage("Please check 'OMR Received'.");
       return;
     }
     if (!receivedDate) {
@@ -162,6 +190,13 @@ export default function OmrSheetSection({
     }
   };
 
+  const isAllReceivedFieldsFilled = Boolean(
+    isReceived &&
+    receivedDate &&
+    spocPersonName.trim() &&
+    remark.trim()
+  );
+
   return (
     <SectionCard id="omr-sheet" title="OMR SHEET">
       <div className="p-5 sm:p-6 text-xs sm:text-sm text-zinc-800 space-y-4 leading-relaxed">
@@ -179,39 +214,65 @@ export default function OmrSheetSection({
           </li>
           <li className="flex flex-wrap items-center gap-2 py-1">
             <span>Please see this image to understand how to use OMR Sheet (OMR Sample with Instructions):</span>
-            <a
-              href={DRIVE_DOWNLOAD_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-[#3D0C13] hover:bg-[#2B080D] text-white shadow-2xs transition-colors cursor-pointer"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-              </svg>
-              <span>Download Sample</span>
-            </a>
+            {sampleOmrUrl ? (
+              <a
+                href={sampleOmrUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-[#3D0C13] hover:bg-[#2B080D] active:scale-95 text-white shadow-2xs transition-all cursor-pointer"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                <span>Download Sample</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => showAvailableSoonMessage("OMR Sample")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-[#3D0C13] hover:bg-[#2B080D] active:scale-95 text-white shadow-2xs transition-all cursor-pointer"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                <span>Download Sample</span>
+              </button>
+            )}
           </li>
           <li className="flex flex-wrap items-center gap-2 py-1">
             <span>For any Extra Students, you will have to download this Actual OMR Sheet and do High Quality Printing on 100 GSM Paper:</span>
-            <a
-              href={DRIVE_DOWNLOAD_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-[#3D0C13] hover:bg-[#2B080D] text-white shadow-2xs transition-colors cursor-pointer"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-              </svg>
-              <span>Download OMR Sheet</span>
-            </a>
+            {actualOmrUrl ? (
+              <a
+                href={actualOmrUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-[#3D0C13] hover:bg-[#2B080D] active:scale-95 text-white shadow-2xs transition-all cursor-pointer"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                <span>Download OMR Sheet</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => showAvailableSoonMessage("Actual OMR Sheet")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-[#3D0C13] hover:bg-[#2B080D] active:scale-95 text-white shadow-2xs transition-all cursor-pointer"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                <span>Download OMR Sheet</span>
+              </button>
+            )}
           </li>
           <li className="flex flex-wrap items-center gap-2 py-1">
             <span>How to Use OMR Sheet:</span>
             <a
-              href={DRIVE_DOWNLOAD_URL}
+              href={howToUseOmrUrl || OMR_INSTRUCTIONS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-[#3D0C13] hover:bg-[#2B080D] text-white shadow-2xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-[#3D0C13] hover:bg-[#2B080D] active:scale-95 text-white shadow-2xs transition-all cursor-pointer"
             >
               <span>Important Instructions</span>
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -220,6 +281,26 @@ export default function OmrSheetSection({
             </a>
           </li>
         </ol>
+
+        {/* Feature Notice Banner */}
+        {toastMessage && (
+          <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm font-semibold animate-in fade-in duration-200">
+            <div className="flex items-center gap-2">
+              <svg className="w-4 h-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+              <span>{toastMessage}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToastMessage(null)}
+              className="text-amber-700 hover:text-amber-900 text-sm font-bold cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
 
         {/* OMR Dispatched from AMP Head Office (View Only on Exam Centre Dashboard) */}
         <div className="mt-6 pt-5 border-t border-zinc-200">
@@ -255,70 +336,80 @@ export default function OmrSheetSection({
                 Dispatch Date
               </label>
               <input
-                type="date"
-                value={adminDispatchDate}
+                type="text"
+                value={adminDispatched && adminDispatchDate ? adminDispatchDate : "-"}
                 disabled
                 readOnly
                 className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-100 border border-zinc-300 rounded-lg text-zinc-700 cursor-not-allowed select-none"
               />
             </div>
 
-            {/* 3. Admin SPOC Person Name */}
+            {/* 3. Total OMR Sheets Dispatched (View Only) */}
+            <div>
+              <label className="block text-xs font-bold text-zinc-700 mb-1.5">
+                Total OMR Sheets Dispatched
+              </label>
+              <input
+                type="text"
+                value={adminDispatched && adminTotalOmrSent !== null && adminTotalOmrSent !== undefined && adminTotalOmrSent !== "" ? adminTotalOmrSent : "-"}
+                disabled
+                readOnly
+                className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-100 border border-zinc-300 rounded-lg text-zinc-700 cursor-not-allowed select-none font-semibold"
+              />
+            </div>
+
+            {/* 4. Admin SPOC Person Name */}
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-1.5">
                 SPOC Person Name
               </label>
               <input
                 type="text"
-                value={adminSpocPersonName}
+                value={adminDispatched && adminSpocPersonName ? adminSpocPersonName : "-"}
                 disabled
                 readOnly
-                placeholder="SPOC Person Name"
                 className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-100 border border-zinc-300 rounded-lg text-zinc-700 cursor-not-allowed select-none"
               />
             </div>
 
-            {/* 4. Admin Vendor Name */}
+            {/* 5. Admin Vendor Name */}
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-1.5">
                 Vendor Name
               </label>
               <input
                 type="text"
-                value={adminVendorName}
+                value={adminDispatched && adminVendorName ? adminVendorName : "-"}
                 disabled
                 readOnly
-                placeholder="Vendor Name"
                 className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-100 border border-zinc-300 rounded-lg text-zinc-700 cursor-not-allowed select-none"
               />
             </div>
 
-            {/* 5. Admin Tracking Number */}
+            {/* 6. Admin Tracking Number */}
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-1.5">
                 Tracking Number
               </label>
               <input
                 type="text"
-                value={adminTrackingNumber}
+                value={adminDispatched && adminTrackingNumber ? adminTrackingNumber : "-"}
                 disabled
                 readOnly
-                placeholder="Tracking Number"
-                className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-100 border border-zinc-300 rounded-lg text-zinc-700 cursor-not-allowed select-none"
+                className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-100 border border-zinc-300 rounded-lg text-zinc-700 cursor-not-allowed select-none font-mono"
               />
             </div>
 
-            {/* 6. Admin Remark */}
-            <div>
+            {/* 7. Admin Remark (Full Width) */}
+            <div className="sm:col-span-2 lg:col-span-3">
               <label className="block text-xs font-bold text-zinc-700 mb-1.5">
                 Remark
               </label>
               <input
                 type="text"
-                value={adminRemark}
+                value={adminDispatched && adminRemark ? adminRemark : "-"}
                 disabled
                 readOnly
-                placeholder="Remark"
                 className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-100 border border-zinc-300 rounded-lg text-zinc-700 cursor-not-allowed select-none"
               />
             </div>
@@ -329,10 +420,25 @@ export default function OmrSheetSection({
         <div className="mt-6 pt-5 border-t border-zinc-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <div>
-              <h4 className="text-sm sm:text-base font-bold text-zinc-900">
-                OMR Received
-              </h4>
-              <p className="text-xs text-zinc-500">
+              <div className="flex items-center gap-2.5">
+                <h4 className="text-sm sm:text-base font-bold text-zinc-900">
+                  OMR Received
+                </h4>
+                {isAllReceivedFieldsFilled ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <svg className="w-3 h-3 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                    </svg>
+                    <span>Confirmed</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#3D0C13]/10 text-[#3D0C13] border border-[#3D0C13]/30">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#3D0C13] animate-pulse" />
+                    <span>Action Required</span>
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-zinc-500 mt-0.5">
                 Confirm the receipt of physical OMR sheets delivered to your Exam Centre.
               </p>
             </div>
@@ -351,7 +457,11 @@ export default function OmrSheetSection({
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-zinc-50/80 p-4 rounded-xl border border-zinc-200">
+          <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4.5 rounded-xl border-2 transition-all ${
+            isAllReceivedFieldsFilled
+              ? "bg-emerald-50/20 border-emerald-300 shadow-2xs"
+              : "bg-rose-50/50 border-rose-200 border-l-4 border-l-[#3D0C13] shadow-sm"
+          }`}>
             {/* 1. Checkbox */}
             <div className="flex items-center gap-3 sm:pt-6">
               <label className="relative flex items-center gap-2.5 cursor-pointer select-none">

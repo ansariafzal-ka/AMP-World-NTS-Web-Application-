@@ -28,6 +28,7 @@ export const API_ENDPOINTS = {
     DASHBOARD: '/api/web/exam-center/dashboard',
     ATTENDANCE_SUMMARY: '/api/web/exam-center/attendance-summary',
     ATTENDANCE_STUDENTS: '/api/web/exam-center/attendance/students',
+    ATTENDANCE_SHEET: '/api/web/exam-center/attendance/sheet',
     ATTENDANCE_SAVE: '/api/web/exam-center/attendance/save',
     OMR_DISPATCH: '/api/web/exam-center/omr-dispatch',
   },

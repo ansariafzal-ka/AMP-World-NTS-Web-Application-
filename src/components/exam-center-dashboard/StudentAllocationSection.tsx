@@ -58,9 +58,9 @@ export default function StudentAllocationSection({
             <thead>
               <tr className="bg-zinc-50/80 border-b border-zinc-200 text-zinc-500 font-bold uppercase tracking-wider text-[11px]">
                 <th scope="col" className="py-2.5 px-4 text-left border-r border-zinc-200">Class</th>
-                <th scope="col" className="py-2.5 px-3 border-r border-zinc-200">Urdu</th>
-                <th scope="col" className="py-2.5 px-3 border-r border-zinc-200">Hindi</th>
                 <th scope="col" className="py-2.5 px-3 border-r border-zinc-200">English</th>
+                <th scope="col" className="py-2.5 px-3 border-r border-zinc-200">Hindi</th>
+                <th scope="col" className="py-2.5 px-3 border-r border-zinc-200">Urdu</th>
                 <th scope="col" className="py-2.5 px-3 border-r border-zinc-200">Gujarati</th>
                 <th scope="col" className="py-2.5 px-3 border-r border-zinc-200">Bengali</th>
                 <th scope="col" className="py-2.5 px-3 border-r border-zinc-200">Tamil</th>
@@ -73,14 +73,14 @@ export default function StudentAllocationSection({
                   <td className="py-2 px-4 text-left font-bold text-zinc-900 border-r border-zinc-200">
                     {r.classLabel}
                   </td>
-                  <td className={`py-2 px-3 border-r border-zinc-200 ${r.urdu === 0 || r.urdu === "-" ? "text-zinc-400" : "text-zinc-700 font-semibold"}`}>
-                    {r.urdu}
+                  <td className={`py-2 px-3 border-r border-zinc-200 ${r.english === 0 || r.english === "-" ? "text-zinc-400" : "text-zinc-700 font-semibold"}`}>
+                    {r.english}
                   </td>
                   <td className={`py-2 px-3 border-r border-zinc-200 ${r.hindi === 0 || r.hindi === "-" ? "text-zinc-400" : "text-zinc-700 font-semibold"}`}>
                     {r.hindi}
                   </td>
-                  <td className={`py-2 px-3 border-r border-zinc-200 ${r.english === 0 || r.english === "-" ? "text-zinc-400" : "text-zinc-700 font-semibold"}`}>
-                    {r.english}
+                  <td className={`py-2 px-3 border-r border-zinc-200 ${r.urdu === 0 || r.urdu === "-" ? "text-zinc-400" : "text-zinc-700 font-semibold"}`}>
+                    {r.urdu}
                   </td>
                   <td className={`py-2 px-3 border-r border-zinc-200 ${r.gujarati === 0 || r.gujarati === "-" ? "text-zinc-400" : "text-zinc-700 font-semibold"}`}>
                     {r.gujarati}
@@ -96,9 +96,9 @@ export default function StudentAllocationSection({
               ))}
               <tr className="bg-zinc-100/90 font-black text-zinc-900 border-t-2 border-zinc-300">
                 <td className="py-2.5 px-4 text-left border-r border-zinc-200 font-bold uppercase tracking-wide">Total</td>
-                <td className={`py-2.5 px-3 border-r border-zinc-200 ${sumUrdu === 0 ? "text-zinc-400" : "text-zinc-900"}`}>{sumUrdu}</td>
-                <td className={`py-2.5 px-3 border-r border-zinc-200 ${sumHindi === 0 ? "text-zinc-400" : "text-zinc-900"}`}>{sumHindi}</td>
                 <td className={`py-2.5 px-3 border-r border-zinc-200 ${sumEnglish === 0 ? "text-zinc-400" : "font-extrabold text-[#3D0C13]"}`}>{sumEnglish}</td>
+                <td className={`py-2.5 px-3 border-r border-zinc-200 ${sumHindi === 0 ? "text-zinc-400" : "text-zinc-900"}`}>{sumHindi}</td>
+                <td className={`py-2.5 px-3 border-r border-zinc-200 ${sumUrdu === 0 ? "text-zinc-400" : "text-zinc-900"}`}>{sumUrdu}</td>
                 <td className={`py-2.5 px-3 border-r border-zinc-200 ${sumGujarati === 0 ? "text-zinc-400" : "text-zinc-900"}`}>{sumGujarati}</td>
                 <td className={`py-2.5 px-3 border-r border-zinc-200 ${sumBengali === 0 ? "text-zinc-400" : "text-zinc-900"}`}>{sumBengali}</td>
                 <td className={`py-2.5 px-3 border-r border-zinc-200 ${sumTamil === 0 ? "text-zinc-400" : "text-zinc-900"}`}>{sumTamil}</td>

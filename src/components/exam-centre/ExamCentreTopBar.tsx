@@ -75,15 +75,15 @@ export default function ExamCentreTopBar() {
     : "EC";
 
   return (
-    <header className="sticky top-0 z-30 bg-white border-b border-zinc-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-2xs shrink-0">
+    <header className="sticky top-0 z-30 bg-white border-b border-zinc-200/80 px-4 sm:px-6 h-[60px] flex items-center justify-between shadow-2xs shrink-0">
       {/* =========================================================
           LEFT: TITLE & NTS SUBTITLE (MATCHING SCREENSHOT)
       ========================================================= */}
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight leading-tight">
+        <h1 className="text-base sm:text-[17px] font-bold text-zinc-900 leading-snug">
           Dashboard
         </h1>
-        <p className="text-xs sm:text-[13px] text-zinc-400 font-normal mt-0.5">
+        <p className="text-xs sm:text-[13px] text-zinc-400 font-normal">
           {displaySubtitle}
         </p>
       </div>

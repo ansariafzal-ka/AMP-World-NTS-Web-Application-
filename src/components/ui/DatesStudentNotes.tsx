@@ -45,7 +45,7 @@ export default function DatesStudentNotes() {
                   www.ampindia.org/national_talent_search
                 </a>{" "}
                 and the <strong>AMP World Mobile App</strong>. Keep checking these platforms for
-                the latest verified information, notification releases, and admit card download links.
+                the latest verified information, notification releases, and hall ticket download links.
               </p>
             </div>
 

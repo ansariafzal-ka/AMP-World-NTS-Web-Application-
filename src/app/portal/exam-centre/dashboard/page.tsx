@@ -171,7 +171,7 @@ export default function ExamCentreDashboardPage() {
       />
 
       {/* Question Papers Section */}
-      <QuestionPapersSection />
+      <QuestionPapersSection allocations={centre.allocations} />
 
       {/* OMR Sheet Collection & Verification */}
       <OmrSheetSection capacityAllocated={centre.capacityAllocated} centreCode={centre.code} />
@@ -183,10 +183,15 @@ export default function ExamCentreDashboardPage() {
       <AttendanceSheetSection
         onOpenAttendanceSheet={handleOpenAttendanceSheet}
         allocations={centre.allocations}
+        centreCode={centre.code}
+        centreName={centre.name}
       />
 
       {/* AMP Office Central Contact Section */}
-      <AmpOfficeAddressSection centreCode={centre.code} />
+      <AmpOfficeAddressSection
+        centreCode={centre.code}
+        capacityAllocated={centre.capacityAllocated}
+      />
 
       {/* Attendance Summary Modal */}
       <AttendanceSummaryModal

@@ -47,22 +47,23 @@ export default function ExamCentreSidebar({ centreName }: ExamCentreSidebarProps
           MOBILE TOP BAR (Visible on screens < md)
       ========================================================= */}
       <div className="md:hidden sticky top-0 z-40 bg-[#4A0D15] border-b border-[#5A121D] px-4 py-3 flex items-center justify-between shadow-md">
-        <Link href="/portal/exam-centre/dashboard" className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-white p-1 flex items-center justify-center shadow-xs shrink-0">
+        <Link href="/portal/exam-centre/dashboard" className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-xs shrink-0">
             <Image
-              src="/amp_Logo.png"
+              src="/amp_LogoNew.png"
               alt="AMP Logo"
-              width={26}
-              height={26}
-              className="h-full w-auto object-contain"
+              width={32}
+              height={32}
+              className="w-full h-auto object-contain max-h-full"
               priority
             />
           </div>
+          <div className="h-6 w-[1px] bg-white/20 shrink-0" />
           <div className="leading-tight">
             <span className="text-sm font-bold text-white tracking-wide block">
               Exam Centre
             </span>
-            <span className="text-[10px] text-rose-200/70 font-medium block">
+            <span className="text-[10px] text-rose-200/60 font-medium block">
               Portal
             </span>
           </div>
@@ -98,23 +99,24 @@ export default function ExamCentreSidebar({ centreName }: ExamCentreSidebarProps
             <Link
               href="/portal/exam-centre/dashboard"
               onClick={() => setIsMobileOpen(false)}
-              className="flex items-center gap-2.5"
+              className="flex items-center gap-3"
             >
-              <div className="h-9 w-9 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-xs shrink-0">
+              <div className="h-11 w-11 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-xs shrink-0">
                 <Image
-                  src="/amp_Logo.png"
+                  src="/amp_LogoNew.png"
                   alt="AMP Logo"
-                  width={28}
-                  height={28}
-                  className="h-full w-auto object-contain"
+                  width={34}
+                  height={34}
+                  className="w-full h-auto object-contain max-h-full"
                   priority
                 />
               </div>
+              <div className="h-7 w-[1px] bg-white/20 shrink-0" />
               <div className="leading-tight">
                 <span className="text-base font-bold text-white tracking-wide block">
                   Exam Centre
                 </span>
-                <span className="text-xs text-rose-200/70 font-medium block">
+                <span className="text-xs text-rose-200/60 font-medium block">
                   Portal
                 </span>
               </div>
@@ -196,43 +198,49 @@ export default function ExamCentreSidebar({ centreName }: ExamCentreSidebarProps
         <div>
           {/* Header Brand */}
           <div
-            className={`p-4 border-b border-[#5A121D] flex items-center ${
+            className={`h-[60px] px-4 border-b border-[#5A121D] flex items-center ${
               isCollapsed ? "justify-center" : "justify-between"
             }`}
           >
-            <Link
-              href="/portal/exam-centre/dashboard"
-              className="flex items-center gap-3 overflow-hidden"
-            >
-              <div className="h-10 w-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-xs shrink-0">
+            <div className="flex items-center gap-2.5 overflow-hidden min-w-0">
+              <Link
+                href="/portal/exam-centre/dashboard"
+                className="h-10 w-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-xs shrink-0"
+              >
                 <Image
-                  src="/amp_Logo.png"
+                  src="/amp_LogoNew.png"
                   alt="AMP Logo"
-                  width={30}
-                  height={30}
-                  className="h-full w-auto object-contain"
+                  width={32}
+                  height={32}
+                  className="w-full h-auto object-contain max-h-full"
                   priority
                 />
-              </div>
+              </Link>
 
               {!isCollapsed && (
-                <div className="leading-tight whitespace-nowrap min-w-0">
-                  <span className="text-[15px] font-bold text-white tracking-wide block truncate">
-                    Exam Centre
-                  </span>
-                  <span className="text-xs text-rose-200/70 font-medium block">
-                    Portal
-                  </span>
-                </div>
+                <>
+                  <div className="h-6 w-[1px] bg-white/20 shrink-0" />
+                  <Link
+                    href="/portal/exam-centre/dashboard"
+                    className="leading-tight whitespace-nowrap min-w-0"
+                  >
+                    <span className="text-[14px] font-bold text-white tracking-wide block truncate">
+                      Exam Centre
+                    </span>
+                    <span className="text-[11px] text-rose-200/60 font-medium block">
+                      Portal
+                    </span>
+                  </Link>
+                </>
               )}
-            </Link>
+            </div>
 
             {/* Collapse toggle button */}
             {!isCollapsed && (
               <button
                 type="button"
                 onClick={() => setIsCollapsed(true)}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-rose-300/80 hover:bg-white/10 hover:text-white transition-colors shrink-0 cursor-pointer"
+                className="flex h-6 w-6 items-center justify-center rounded-md text-rose-300/60 hover:bg-white/10 hover:text-white transition-colors shrink-0 cursor-pointer"
                 title="Collapse sidebar"
                 aria-label="Collapse sidebar"
               >

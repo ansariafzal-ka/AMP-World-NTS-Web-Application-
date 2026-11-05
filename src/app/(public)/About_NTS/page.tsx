@@ -517,7 +517,7 @@ export default function AboutNTSPage() {
                     Stay Updated on Announcements & Schedules
                   </h3>
                   <p className="mt-2 text-sm text-zinc-600 leading-relaxed">
-                    All schedule updates, admit card alerts, and results are published on the
+                    All schedule updates, hall ticket alerts, and results are published on the
                     official portal and distributed via registered communications. All decisions
                     by the AMP NTS Team remain final.
                   </p>

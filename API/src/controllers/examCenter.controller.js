@@ -180,6 +180,29 @@ class ExamCenterController {
   });
 
   /**
+   * GET /api/web/exam-center/attendance/sheet
+   * Returns prefilled offline attendance sheet data sorted by Current Class
+   */
+  getAttendanceSheet = asyncHandler(async (req, res) => {
+    let targetCentreCode = null;
+
+    if (req.user && (req.user.role === 'ExamCenter' || req.user.role === 'Observer')) {
+      targetCentreCode = req.user.centreCode;
+    } else {
+      targetCentreCode = req.query.centreCode;
+      if (!targetCentreCode) {
+        throw new ApiError(400, 'Exam centre code is required.');
+      }
+    }
+
+    const data = await examCenterService.getAttendanceSheetData(targetCentreCode);
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, data, 'Attendance sheet data fetched successfully.'));
+  });
+
+  /**
    * POST /api/web/exam-center/attendance/save
    */
   saveStudentsAttendance = asyncHandler(async (req, res) => {
@@ -300,7 +323,7 @@ class ExamCenterController {
     }
 
     // 2. Return Dispatch by Exam Centre (Stage 2)
-    const { isDispatched, dispatchDate, spocPersonName, vendorName, trackingNumber, remark } = payload;
+    const { isDispatched, dispatchDate, spocPersonName, vendorName, trackingNumber, remark, dispatchedCount, centreTotalOmrDispatched } = payload;
 
     if (!isDispatched) {
       throw new ApiError(400, 'OMR Dispatched checkbox must be checked.');
@@ -323,13 +346,32 @@ class ExamCenterController {
 
     const data = await examCenterService.saveOmrReturnDispatch(
       targetCentreCode,
-      { isDispatched, dispatchDate, spocPersonName, vendorName, trackingNumber, remark },
+      { isDispatched, dispatchDate, spocPersonName, vendorName, trackingNumber, remark, dispatchedCount, centreTotalOmrDispatched },
       userPhone
     );
 
     return res
       .status(200)
       .json(new ApiResponse(200, data, 'OMR return dispatch details saved successfully.'));
+  });
+
+  /**
+   * GET /api/web/exam-center/public-list
+   * Returns paginated read-only list of verified exam centres for the public directory.
+   */
+  getPublicList = asyncHandler(async (req, res) => {
+    const { search, state, city, page = 1, limit = 25 } = req.query;
+    const data = await examCenterService.getPublicExamCentresList({
+      search,
+      state,
+      city,
+      page,
+      limit,
+    });
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, data, 'Public exam centres list fetched successfully.'));
   });
 }
 

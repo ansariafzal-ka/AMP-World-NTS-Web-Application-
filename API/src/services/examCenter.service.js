@@ -152,6 +152,44 @@ class ExamCenterService {
   }
 
   /**
+   * Fetches full attendance sheet roster and metadata for PDF generation
+   * Executes EXAMCENTRE.sp_ExamCentre_GetAttendanceSheet
+   */
+  async getAttendanceSheetData(centreCode) {
+    if (!centreCode) {
+      throw new ApiError(400, 'Exam centre code is required.');
+    }
+
+    const pool = await getPool();
+    const result = await pool
+      .request()
+      .input('ExamCentreCode', sql.VarChar(50), String(centreCode))
+      .execute('EXAMCENTRE.sp_ExamCentre_GetAttendanceSheet');
+
+    const centreRow = (result.recordsets && result.recordsets[0] && result.recordsets[0][0]) || null;
+    const studentRows = (result.recordsets && result.recordsets[1]) || [];
+
+    return {
+      centre: {
+        centreCode: centreRow ? centreRow.ExamCentreCode : centreCode,
+        centreName: centreRow ? centreRow.CentreName : '',
+        spocName: centreRow ? centreRow.SpocName : '',
+        totalAllotted: centreRow ? centreRow.TotalAllotted : studentRows.length,
+      },
+      students: studentRows.map((s, idx) => ({
+        srNo: idx + 1,
+        studentId: s.StudentRegistrationId,
+        candidateName: s.CandidateName,
+        phoneNumber: s.PhoneNumber,
+        category: s.Category,
+        currentClass: s.CurrentClass,
+        aadhaarNo: s.AadhaarNo,
+        hallTicketNo: s.HallTicketNo,
+      })),
+    };
+  }
+
+  /**
    * Saves student attendance in bulk
    * Executes EXAMCENTRE.sp_ExamCentre_SaveStudentAttendance
    */
@@ -165,7 +203,13 @@ class ExamCenterService {
     for (const item of attendanceList) {
       await pool
         .request()
-        .input('Id', sql.Int, parseInt(item.id, 10))
+        .input('ExamCentreCode', sql.VarChar(50), String(centreCode))
+        .input('ClassLabel', sql.NVarChar(50), String(classLabel))
+        .input('StudentRegistrationId', sql.Int, parseInt(item.id, 10))
+        .input('RollNumber', sql.NVarChar(50), item.rollNumber ? String(item.rollNumber) : null)
+        .input('StudentName', sql.NVarChar(150), item.studentName ? String(item.studentName) : null)
+        .input('Gender', sql.NVarChar(20), item.gender ? String(item.gender) : null)
+        .input('Medium', sql.NVarChar(50), item.medium ? String(item.medium) : null)
         .input('IsPresent', sql.Bit, item.isPresent ? 1 : 0)
         .input('MarkedBy', sql.NVarChar(150), markedBy ? String(markedBy) : null)
         .execute('EXAMCENTRE.sp_ExamCentre_SaveStudentAttendance');
@@ -269,10 +313,13 @@ class ExamCenterService {
         centreVendorName: '',
         centreTrackingNumber: '',
         centreRemark: '',
+        centreDispatchedCount: null,
+        hoDispatchedCount: null,
         hoReceived: false,
         hoReceivedDate: null,
         hoReceivedSpocName: '',
         hoReceivedRemark: '',
+        hoReceivedCount: null,
         updatedAt: null,
       };
     }
@@ -285,6 +332,7 @@ class ExamCenterService {
       hoVendorName: row.HoVendorName || '',
       hoTrackingNumber: row.HoTrackingNumber || '',
       hoRemark: row.HoRemark || '',
+      hoDispatchedCount: row.HoDispatchedCount !== undefined ? row.HoDispatchedCount : null,
       centreReceived: !!row.CentreReceived,
       centreReceivedDate: row.CentreReceivedDate ? new Date(row.CentreReceivedDate).toISOString().split('T')[0] : null,
       centreReceivedSpocName: row.CentreReceivedSpocName || '',
@@ -295,10 +343,12 @@ class ExamCenterService {
       centreVendorName: row.CentreVendorName || '',
       centreTrackingNumber: row.CentreTrackingNumber || '',
       centreRemark: row.CentreRemark || '',
+      centreDispatchedCount: row.CentreDispatchedCount !== undefined ? row.CentreDispatchedCount : null,
       hoReceived: !!row.HoReceived,
       hoReceivedDate: row.HoReceivedDate ? new Date(row.HoReceivedDate).toISOString().split('T')[0] : null,
       hoReceivedSpocName: row.HoReceivedSpocName || '',
       hoReceivedRemark: row.HoReceivedRemark || '',
+      hoReceivedCount: row.HoReceivedCount !== undefined ? row.HoReceivedCount : null,
       updatedAt: row.UpdatedAt,
     };
   }
@@ -321,10 +371,11 @@ class ExamCenterService {
     return this.getOmrTracking(centreCode);
   }
 
-  async saveOmrReturnDispatch(centreCode, { isDispatched, dispatchDate, spocPersonName, vendorName, trackingNumber, remark }, updatedByPhone = null) {
+  async saveOmrReturnDispatch(centreCode, { isDispatched, dispatchDate, spocPersonName, vendorName, trackingNumber, remark, dispatchedCount, centreTotalOmrDispatched }, updatedByPhone = null) {
     if (!centreCode) {
       throw new ApiError(400, 'Exam centre code is required.');
     }
+    const countValue = dispatchedCount !== undefined ? Number(dispatchedCount) : (centreTotalOmrDispatched !== undefined ? Number(centreTotalOmrDispatched) : null);
     const pool = await getPool();
     await pool
       .request()
@@ -335,6 +386,7 @@ class ExamCenterService {
       .input('CentreVendorName', sql.NVarChar(150), vendorName ? String(vendorName).trim() : null)
       .input('CentreTrackingNumber', sql.VarChar(100), trackingNumber ? String(trackingNumber).trim() : null)
       .input('CentreRemark', sql.NVarChar(500), remark ? String(remark).trim() : null)
+      .input('CentreDispatchedCount', sql.Int, !isNaN(countValue) && countValue !== null ? countValue : null)
       .input('UpdatedByPhone', sql.VarChar(15), updatedByPhone ? String(updatedByPhone).trim() : null)
       .execute('EXAMCENTRE.sp_ExamCentre_SaveOmrReturnDispatch');
 
@@ -351,6 +403,58 @@ class ExamCenterService {
       return this.saveOmrReceipt(centreCode, payload, updatedByPhone);
     }
     return this.saveOmrReturnDispatch(centreCode, payload, updatedByPhone);
+  }
+
+  /**
+   * Public Read-Only Exam Centres Directory
+   * Executes EXAMCENTRE.sp_Public_GetExamCentresList
+   */
+  async getPublicExamCentresList({ search, state, city, page = 1, limit = 25 }) {
+    const pool = await getPool();
+    const result = await pool
+      .request()
+      .input('Search', sql.NVarChar(100), search ? String(search).trim() : null)
+      .input('State', sql.NVarChar(100), state && state !== 'All' ? String(state).trim() : null)
+      .input('City', sql.NVarChar(100), city && city !== 'All' ? String(city).trim() : null)
+      .input('PageNumber', sql.Int, Math.max(1, parseInt(page, 10) || 1))
+      .input('PageSize', sql.Int, Math.min(100, Math.max(1, parseInt(limit, 10) || 25)))
+      .execute('EXAMCENTRE.sp_Public_GetExamCentresList');
+
+    const rows = (result.recordsets && result.recordsets[0]) || [];
+    const totalRecords = rows.length > 0 ? rows[0].TotalRecords : 0;
+    const statesRows = (result.recordsets && result.recordsets[1]) || [];
+    const states = statesRows.map((r) => r.StateName);
+
+    return {
+      pagination: {
+        page: parseInt(page, 10) || 1,
+        limit: parseInt(limit, 10) || 25,
+        totalRecords,
+        totalPages: Math.ceil(totalRecords / (parseInt(limit, 10) || 25)) || 1,
+      },
+      states,
+      centres: rows.map((r) => ({
+        id: r.Id,
+        centreCode: r.ExamCentreCode,
+        centreName: r.CentreName,
+        district: r.District || r.City || '-',
+        city: r.City || r.District || '-',
+        state: r.State,
+        ampObserver: r.AmpObserver,
+      })),
+    };
+  }
+
+  /**
+   * Public Active States List
+   * Executes EXAMCENTRE.sp_Public_GetExamCentresStates
+   */
+  async getPublicStates() {
+    const pool = await getPool();
+    const result = await pool
+      .request()
+      .execute('EXAMCENTRE.sp_Public_GetExamCentresStates');
+    return (result.recordset || []).map((r) => r.StateName);
   }
 }
 

@@ -6,10 +6,12 @@ import { HEAD_OFFICE_DETAILS } from "./dashboardData";
 
 interface AmpOfficeAddressSectionProps {
   centreCode?: string;
+  capacityAllocated?: number;
 }
 
 export default function AmpOfficeAddressSection({
   centreCode,
+  capacityAllocated,
 }: AmpOfficeAddressSectionProps) {
   // 1. Exam Centre Return Dispatch Details (Editable by Exam Centre)
   const [centreDispatched, setCentreDispatched] = useState<boolean>(false);
@@ -18,16 +20,18 @@ export default function AmpOfficeAddressSection({
   const [centreVendorName, setCentreVendorName] = useState<string>("");
   const [centreTrackingNumber, setCentreTrackingNumber] = useState<string>("");
   const [centreRemark, setCentreRemark] = useState<string>("");
+  const [centreTotalOmrDispatched, setCentreTotalOmrDispatched] = useState<string | number>("");
 
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState<string>("");
 
   // 2. Head Office OMR Received Confirmation (View Only for Exam Centre)
-  const [headOfficeReceived, setHeadOfficeReceived] = useState<boolean>(true);
-  const [headOfficeReceivedDate, setHeadOfficeReceivedDate] = useState<string>("2026-10-18");
-  const [headOfficeSpocName, setHeadOfficeSpocName] = useState<string>("AMP Central Coordinator");
-  const [headOfficeRemark, setHeadOfficeRemark] = useState<string>("Received all packets intact & verified");
+  const [headOfficeReceived, setHeadOfficeReceived] = useState<boolean>(false);
+  const [headOfficeReceivedDate, setHeadOfficeReceivedDate] = useState<string>("");
+  const [headOfficeSpocName, setHeadOfficeSpocName] = useState<string>("");
+  const [headOfficeRemark, setHeadOfficeRemark] = useState<string>("");
+  const [headOfficeTotalOmrReceived, setHeadOfficeTotalOmrReceived] = useState<string | number>("");
 
   useEffect(() => {
     let isMounted = true;
@@ -56,11 +60,25 @@ export default function AmpOfficeAddressSection({
             if (data.centreVendorName) setCentreVendorName(data.centreVendorName);
             if (data.centreTrackingNumber) setCentreTrackingNumber(data.centreTrackingNumber);
             if (data.centreRemark) setCentreRemark(data.centreRemark);
+            if (data.centreDispatchedCount !== undefined && data.centreDispatchedCount !== null) {
+              setCentreTotalOmrDispatched(data.centreDispatchedCount);
+            } else if (data.centreTotalOmrDispatched !== undefined && data.centreTotalOmrDispatched !== null) {
+              setCentreTotalOmrDispatched(data.centreTotalOmrDispatched);
+            } else {
+              setCentreTotalOmrDispatched("");
+            }
 
-            if (data.hoReceived !== undefined) setHeadOfficeReceived(!!data.hoReceived);
-            if (data.hoReceivedDate) setHeadOfficeReceivedDate(data.hoReceivedDate);
-            if (data.hoReceivedSpocName) setHeadOfficeSpocName(data.hoReceivedSpocName);
-            if (data.hoReceivedRemark) setHeadOfficeRemark(data.hoReceivedRemark);
+            setHeadOfficeReceived(!!(data.hoReceived ?? false));
+            setHeadOfficeReceivedDate(data.hoReceivedDate || "");
+            setHeadOfficeSpocName(data.hoReceivedSpocName || "");
+            setHeadOfficeRemark(data.hoReceivedRemark || "");
+            if (data.hoReceivedCount !== undefined && data.hoReceivedCount !== null) {
+              setHeadOfficeTotalOmrReceived(data.hoReceivedCount);
+            } else if (data.hoTotalOmrReceived !== undefined && data.hoTotalOmrReceived !== null) {
+              setHeadOfficeTotalOmrReceived(data.hoTotalOmrReceived);
+            } else {
+              setHeadOfficeTotalOmrReceived("");
+            }
           }
         }
       } catch {
@@ -110,6 +128,11 @@ export default function AmpOfficeAddressSection({
       setStatusMessage("Remark is mandatory.");
       return;
     }
+    if (!centreTotalOmrDispatched || Number(centreTotalOmrDispatched) <= 0) {
+      setSaveStatus("error");
+      setStatusMessage("Total OMR Sheets Dispatched is mandatory.");
+      return;
+    }
 
     setIsSaving(true);
 
@@ -129,6 +152,8 @@ export default function AmpOfficeAddressSection({
           vendorName: centreVendorName.trim(),
           trackingNumber: centreTrackingNumber.trim(),
           remark: centreRemark.trim(),
+          dispatchedCount: Number(centreTotalOmrDispatched),
+          centreTotalOmrDispatched: Number(centreTotalOmrDispatched),
         }),
       });
 
@@ -147,6 +172,17 @@ export default function AmpOfficeAddressSection({
       setIsSaving(false);
     }
   };
+
+  const isAllDispatchFieldsFilled = Boolean(
+    centreDispatched &&
+    centreDispatchDate &&
+    centreTotalOmrDispatched &&
+    Number(centreTotalOmrDispatched) > 0 &&
+    centreSpocName.trim() &&
+    centreVendorName.trim() &&
+    centreTrackingNumber.trim() &&
+    centreRemark.trim()
+  );
 
   return (
     <SectionCard id="amp-address" title="AMP OFFICE ADDRESS">
@@ -186,48 +222,67 @@ export default function AmpOfficeAddressSection({
           </a>
         </div>
 
-        {/* 1. Exam Centre Return Dispatch Section (Editable) */}
+        {/* 1. Exam Centre Return Dispatch Section */}
         <div className="mt-6 pt-5 border-t border-zinc-200">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-            <div>
-              <h4 className="text-sm sm:text-base font-bold text-zinc-900">
-                OMR Dispatched from Exam Centre
-              </h4>
-              <p className="text-xs text-zinc-500">
-                Confirm the dispatch of physical OMR sheets sent back to AMP Head Office.
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <h4 className="text-sm sm:text-base font-bold text-zinc-900">
+                    OMR Dispatched from Exam Centre
+                  </h4>
+                  {isAllDispatchFieldsFilled ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      <svg className="w-3 h-3 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                      </svg>
+                      <span>Confirmed</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#3D0C13]/10 text-[#3D0C13] border border-[#3D0C13]/30">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#3D0C13] animate-pulse" />
+                      <span>Action Required</span>
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-zinc-500 mt-0.5">
+                  Confirm the dispatch of physical OMR sheets sent back to AMP Head Office.
+                </p>
+              </div>
+              {saveStatus === "success" && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 animate-fadeIn">
+                  <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                  </svg>
+                  OMR dispatch confirmed successfully
+                </span>
+              )}
+              {saveStatus === "error" && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 animate-fadeIn">
+                  {statusMessage || "Failed to save. Please fill all mandatory fields."}
+                </span>
+              )}
             </div>
-            {saveStatus === "success" && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 animate-fadeIn">
-                <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                </svg>
-                OMR dispatch confirmed successfully
-              </span>
-            )}
-            {saveStatus === "error" && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 animate-fadeIn">
-                {statusMessage || "Failed to save. Please fill all mandatory fields."}
-              </span>
-            )}
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-zinc-50/80 p-4 rounded-xl border border-zinc-200">
-            {/* 1. Checkbox */}
-            <div className="flex items-center gap-3 sm:pt-6">
-              <label className="relative flex items-center gap-2.5 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={centreDispatched}
-                  onChange={(e) => {
-                    setCentreDispatched(e.target.checked);
-                    if (!e.target.checked) {
-                      setCentreDispatchDate("");
-                    }
-                    setSaveStatus("idle");
-                  }}
-                  className="w-4 h-4 rounded border-zinc-300 text-[#3D0C13] focus:ring-[#3D0C13] cursor-pointer"
-                />
+            <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4.5 rounded-xl border-2 transition-all ${
+              isAllDispatchFieldsFilled
+                ? "bg-emerald-50/20 border-emerald-300 shadow-2xs"
+                : "bg-rose-50/50 border-rose-200 border-l-4 border-l-[#3D0C13] shadow-sm"
+            }`}>
+              {/* 1. Checkbox */}
+              <div className="flex items-center gap-3 sm:pt-6">
+                <label className="relative flex items-center gap-2.5 select-none cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={centreDispatched}
+                    onChange={(e) => {
+                      setCentreDispatched(e.target.checked);
+                      if (!e.target.checked) {
+                        setCentreDispatchDate("");
+                      }
+                      setSaveStatus("idle");
+                    }}
+                    className="w-4 h-4 rounded border-zinc-300 text-[#3D0C13] focus:ring-[#3D0C13] cursor-pointer"
+                  />
                 <span className="text-xs sm:text-sm font-bold text-zinc-800">
                   OMR Dispatched <span className="text-rose-600">*</span>
                 </span>
@@ -251,14 +306,33 @@ export default function AmpOfficeAddressSection({
               />
             </div>
 
-            {/* 3. SPOC Person Name */}
+            {/* 3. Total OMR Sheets Dispatched (Editable by Exam Centre) */}
+            <div>
+              <label className="block text-xs font-bold text-zinc-700 mb-1.5">
+                Total OMR Sheets Dispatched <span className="text-rose-600">*</span>
+              </label>
+              <input
+                type="number"
+                min={1}
+                placeholder="e.g. 200"
+                value={centreTotalOmrDispatched}
+                disabled={!centreDispatched}
+                onChange={(e) => {
+                  setCentreTotalOmrDispatched(e.target.value);
+                  setSaveStatus("idle");
+                }}
+                className="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-zinc-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#3D0C13] focus:border-[#3D0C13] disabled:bg-zinc-100 disabled:text-zinc-400 disabled:cursor-not-allowed font-semibold"
+              />
+            </div>
+
+            {/* 4. SPOC Person Name */}
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-1.5">
                 SPOC Person Name <span className="text-rose-600">*</span>
               </label>
               <input
                 type="text"
-                placeholder="Enter SPOC Person Name"
+                placeholder="Enter Centre SPOC / In-charge Name"
                 value={centreSpocName}
                 disabled={!centreDispatched}
                 onChange={(e) => {
@@ -269,14 +343,14 @@ export default function AmpOfficeAddressSection({
               />
             </div>
 
-            {/* 4. Vendor Name */}
+            {/* 5. Vendor Name */}
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-1.5">
                 Vendor Name <span className="text-rose-600">*</span>
               </label>
               <input
                 type="text"
-                placeholder="e.g. Speed Post, DTDC, Blue Dart"
+                placeholder="e.g. India Post, DTDC, Blue Dart, By Hand"
                 value={centreVendorName}
                 disabled={!centreDispatched}
                 onChange={(e) => {
@@ -287,14 +361,14 @@ export default function AmpOfficeAddressSection({
               />
             </div>
 
-            {/* 5. Tracking Number */}
+            {/* 6. Tracking Number */}
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-1.5">
                 Tracking Number <span className="text-rose-600">*</span>
               </label>
               <input
                 type="text"
-                placeholder="Enter AWB / Tracking Consignment No."
+                placeholder="e.g. AWB123456789 / Docket No."
                 value={centreTrackingNumber}
                 disabled={!centreDispatched}
                 onChange={(e) => {
@@ -305,14 +379,14 @@ export default function AmpOfficeAddressSection({
               />
             </div>
 
-            {/* 6. Remark */}
-            <div>
+            {/* 7. Remark (Full Width) */}
+            <div className="sm:col-span-2 lg:col-span-3">
               <label className="block text-xs font-bold text-zinc-700 mb-1.5">
                 Remark <span className="text-rose-600">*</span>
               </label>
               <input
                 type="text"
-                placeholder="Enter dispatch notes / remark"
+                placeholder="e.g. Sealed parcel with verified OMR sheets dispatched"
                 value={centreRemark}
                 disabled={!centreDispatched}
                 onChange={(e) => {
@@ -370,45 +444,58 @@ export default function AmpOfficeAddressSection({
                 Received Date
               </label>
               <input
-                type="date"
-                value={headOfficeReceivedDate}
+                type="text"
+                value={headOfficeReceived && headOfficeReceivedDate ? headOfficeReceivedDate : "-"}
                 disabled
                 readOnly
                 className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-100 border border-zinc-300 rounded-lg text-zinc-700 cursor-not-allowed select-none"
               />
             </div>
 
-            {/* 3. Admin Received SPOC */}
+            {/* 3. Total OMR Sheets Received (View Only) */}
+            <div>
+              <label className="block text-xs font-bold text-zinc-700 mb-1.5">
+                Total OMR Sheets Received
+              </label>
+              <input
+                type="text"
+                value={headOfficeReceived && headOfficeTotalOmrReceived !== null && headOfficeTotalOmrReceived !== undefined && headOfficeTotalOmrReceived !== "" && Number(headOfficeTotalOmrReceived) > 0 ? headOfficeTotalOmrReceived : "-"}
+                disabled
+                readOnly
+                className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-100 border border-zinc-300 rounded-lg text-zinc-700 cursor-not-allowed select-none font-semibold"
+              />
+            </div>
+
+            {/* 4. Admin Received SPOC */}
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-1.5">
                 SPOC Person Name
               </label>
               <input
                 type="text"
-                value={headOfficeSpocName}
+                value={headOfficeReceived && headOfficeSpocName ? headOfficeSpocName : "-"}
                 disabled
                 readOnly
-                placeholder="SPOC Person Name"
                 className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-100 border border-zinc-300 rounded-lg text-zinc-700 cursor-not-allowed select-none"
               />
             </div>
 
-            {/* 4. Admin Received Remark */}
-            <div className="sm:col-span-2 lg:col-span-3">
+            {/* 5. Admin Received Remark */}
+            <div className="sm:col-span-2 lg:col-span-2">
               <label className="block text-xs font-bold text-zinc-700 mb-1.5">
                 Remark
               </label>
               <input
                 type="text"
-                value={headOfficeRemark}
+                value={headOfficeReceived && headOfficeRemark ? headOfficeRemark : "-"}
                 disabled
                 readOnly
-                placeholder="Remark"
                 className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-100 border border-zinc-300 rounded-lg text-zinc-700 cursor-not-allowed select-none"
               />
             </div>
           </div>
         </div>
+
       </div>
     </SectionCard>
   );

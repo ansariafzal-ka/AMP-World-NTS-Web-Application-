@@ -182,6 +182,7 @@ export const INITIAL_SUMMARY_DATA: AttendanceSummaryRow[] = [
 ];
 
 export const DRIVE_DOWNLOAD_URL = "https://drive.google.com/drive/folders/181G2tsjfI4HCQXkcGi-J9uZYTAunB0iJ";
+export const OMR_INSTRUCTIONS_URL = "https://drive.google.com/drive/folders/1JLIund40i4ZL7H8n0msGGJTHb3x01IFp";
 export const EXAM_CENTRE_INSTRUCTION_URL = "https://drive.google.com/drive/folders/181G2tsjfI4HCQXkcGi-J9uZYTAunB0iJ";
 export const STUDENTS_INSTRUCTION_URL = "https://drive.google.com/drive/folders/1JLIund40i4ZL7H8n0msGGJTHb3x01IFp";
 export const INVIGILATOR_INSTRUCTION_URL = "https://drive.google.com/drive/folders/181G2tsjfI4HCQXkcGi-J9uZYTAunB0iJ";
@@ -210,38 +211,38 @@ export interface StudentAttendanceItem {
 
 export const SAMPLE_STUDENT_ROSTERS: Record<string, StudentAttendanceItem[]> = {
   "8": [
-    { id: 1, rollNumber: "AMP26-TG0644-0801", studentName: "Ayaan Mohammed Khan", gender: "Male", medium: "English", isPresent: true },
-    { id: 2, rollNumber: "AMP26-TG0644-0802", studentName: "Fatima Zahra", gender: "Female", medium: "English", isPresent: true },
-    { id: 3, rollNumber: "AMP26-TG0644-0803", studentName: "Zaid Abdullah", gender: "Male", medium: "Hindi", isPresent: true },
+    { id: 1, rollNumber: "AMP26-TG0644-0801", studentName: "Ayaan Mohammed Khan", gender: "Male", medium: "English", isPresent: false },
+    { id: 2, rollNumber: "AMP26-TG0644-0802", studentName: "Fatima Zahra", gender: "Female", medium: "English", isPresent: false },
+    { id: 3, rollNumber: "AMP26-TG0644-0803", studentName: "Zaid Abdullah", gender: "Male", medium: "Hindi", isPresent: false },
     { id: 4, rollNumber: "AMP26-TG0644-0804", studentName: "Mariam Siddiqui", gender: "Female", medium: "English", isPresent: false },
-    { id: 5, rollNumber: "AMP26-TG0644-0805", studentName: "Syed Umar Farooq", gender: "Male", medium: "English", isPresent: true },
-    { id: 6, rollNumber: "AMP26-TG0644-0806", studentName: "Ayesha Nooreen", gender: "Female", medium: "Hindi", isPresent: true },
-    { id: 7, rollNumber: "AMP26-TG0644-0807", studentName: "Bilal Ahmed", gender: "Male", medium: "English", isPresent: true },
-    { id: 8, rollNumber: "AMP26-TG0644-0808", studentName: "Sana Begum", gender: "Female", medium: "English", isPresent: true },
+    { id: 5, rollNumber: "AMP26-TG0644-0805", studentName: "Syed Umar Farooq", gender: "Male", medium: "English", isPresent: false },
+    { id: 6, rollNumber: "AMP26-TG0644-0806", studentName: "Ayesha Nooreen", gender: "Female", medium: "Hindi", isPresent: false },
+    { id: 7, rollNumber: "AMP26-TG0644-0807", studentName: "Bilal Ahmed", gender: "Male", medium: "English", isPresent: false },
+    { id: 8, rollNumber: "AMP26-TG0644-0808", studentName: "Sana Begum", gender: "Female", medium: "English", isPresent: false },
     { id: 9, rollNumber: "AMP26-TG0644-0809", studentName: "Hamza Qureshi", gender: "Male", medium: "Hindi", isPresent: false },
-    { id: 10, rollNumber: "AMP26-TG0644-0810", studentName: "Zainab Parveen", gender: "Female", medium: "English", isPresent: true },
+    { id: 10, rollNumber: "AMP26-TG0644-0810", studentName: "Zainab Parveen", gender: "Female", medium: "English", isPresent: false },
   ],
   "9": [
-    { id: 11, rollNumber: "AMP26-TG0644-0901", studentName: "Adnan Syed", gender: "Male", medium: "English", isPresent: true },
-    { id: 12, rollNumber: "AMP26-TG0644-0902", studentName: "Alina Shireen", gender: "Female", medium: "English", isPresent: true },
+    { id: 11, rollNumber: "AMP26-TG0644-0901", studentName: "Adnan Syed", gender: "Male", medium: "English", isPresent: false },
+    { id: 12, rollNumber: "AMP26-TG0644-0902", studentName: "Alina Shireen", gender: "Female", medium: "English", isPresent: false },
     { id: 13, rollNumber: "AMP26-TG0644-0903", studentName: "Arham Khan", gender: "Male", medium: "English", isPresent: false },
-    { id: 14, rollNumber: "AMP26-TG0644-0904", studentName: "Sumayya Banu", gender: "Female", medium: "English", isPresent: true },
-    { id: 15, rollNumber: "AMP26-TG0644-0905", studentName: "Taha Mohiuddin", gender: "Male", medium: "English", isPresent: true },
+    { id: 14, rollNumber: "AMP26-TG0644-0904", studentName: "Sumayya Banu", gender: "Female", medium: "English", isPresent: false },
+    { id: 15, rollNumber: "AMP26-TG0644-0905", studentName: "Taha Mohiuddin", gender: "Male", medium: "English", isPresent: false },
   ],
   "10": [
-    { id: 21, rollNumber: "AMP26-TG0644-1001", studentName: "Rayan Ahmed", gender: "Male", medium: "English", isPresent: true },
-    { id: 22, rollNumber: "AMP26-TG0644-1002", studentName: "Safiya Fatima", gender: "Female", medium: "English", isPresent: true },
-    { id: 23, rollNumber: "AMP26-TG0644-1003", studentName: "Farhan Alam", gender: "Male", medium: "English", isPresent: true },
+    { id: 21, rollNumber: "AMP26-TG0644-1001", studentName: "Rayan Ahmed", gender: "Male", medium: "English", isPresent: false },
+    { id: 22, rollNumber: "AMP26-TG0644-1002", studentName: "Safiya Fatima", gender: "Female", medium: "English", isPresent: false },
+    { id: 23, rollNumber: "AMP26-TG0644-1003", studentName: "Farhan Alam", gender: "Male", medium: "English", isPresent: false },
     { id: 24, rollNumber: "AMP26-TG0644-1004", studentName: "Huda Tabassum", gender: "Female", medium: "English", isPresent: false },
   ],
   "XI & XII": [
-    { id: 31, rollNumber: "AMP26-TG0644-JR01", studentName: "Omer Farooq", gender: "Male", medium: "English", isPresent: true },
-    { id: 32, rollNumber: "AMP26-TG0644-JR02", studentName: "Afreen Sultana", gender: "Female", medium: "English", isPresent: true },
-    { id: 33, rollNumber: "AMP26-TG0644-JR03", studentName: "Mustafa Hussain", gender: "Male", medium: "English", isPresent: true },
+    { id: 31, rollNumber: "AMP26-TG0644-JR01", studentName: "Omer Farooq", gender: "Male", medium: "English", isPresent: false },
+    { id: 32, rollNumber: "AMP26-TG0644-JR02", studentName: "Afreen Sultana", gender: "Female", medium: "English", isPresent: false },
+    { id: 33, rollNumber: "AMP26-TG0644-JR03", studentName: "Mustafa Hussain", gender: "Male", medium: "English", isPresent: false },
   ],
   "Senior College": [
-    { id: 41, rollNumber: "AMP26-TG0644-SR01", studentName: "Khalid Saifullah", gender: "Male", medium: "English", isPresent: true },
-    { id: 42, rollNumber: "AMP26-TG0644-SR02", studentName: "Mehvish Jahan", gender: "Female", medium: "English", isPresent: true },
+    { id: 41, rollNumber: "AMP26-TG0644-SR01", studentName: "Khalid Saifullah", gender: "Male", medium: "English", isPresent: false },
+    { id: 42, rollNumber: "AMP26-TG0644-SR02", studentName: "Mehvish Jahan", gender: "Female", medium: "English", isPresent: false },
     { id: 43, rollNumber: "AMP26-TG0644-SR03", studentName: "Abdul Rahman", gender: "Male", medium: "English", isPresent: false },
   ],
 };

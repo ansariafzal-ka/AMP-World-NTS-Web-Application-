@@ -1,5 +1,239 @@
 # AMP National Talent Search (NTS) Web Application
 
+## Release Notes — Version 0.4.0 (Public Exam Centres Directory, Dynamic Instant Search & Navbar Integration)
+**Release Date:** November 02, 2026
+
+---
+
+### 📌 Version 0.4.0 Overview
+**AMP NTS Web Application (v0.4.0)** introduces the public, read-only **Exam Centres List Directory** (`/Exam_Centre_List`) allowing candidates, parents, and institutions nationwide to view exam centre venues, city locations, and appointed AMP Observers for the offline National Talent Search (NTS) 2026 examination. It features real-time dynamic debounced search, participating state filters, responsive table layout, server-side indexed pagination, and direct integration into the public Navbar under "About NTS".
+
+---
+
+### 🚀 What's New in Version 0.4.0
+
+#### 1. Public Exam Centres Directory (`/Exam_Centre_List`)
+* **Dedicated Route (`src/app/(public)/Exam_Centre_List/page.tsx`)**:
+  * Clean public read-only directory page accessible at `/Exam_Centre_List`.
+  * Official NTS 2026 branding with enlarged logo and official subtitle (*"List of examination centres, locations, and appointed observers for AMP National Talent Search 2026."*).
+  * Category and exam date ribbon (`#610D17`) displaying Schools (8th, 9th & 10th), Junior / Intermediate Colleges (11th & 12th), Senior / Degree Colleges (Undergraduate), and the exam date (**05th Dec 2026**).
+* **Real-Time Dynamic Debounced Search**:
+  * Automatic search execution as user types (300ms debounce) across Centre Code, Centre Name, City, or Observer.
+  * No manual search button required.
+  * Inline one-click clear button (`×`) when text is entered.
+* **Dynamic State Filter**:
+  * Dropdown populated with all active Indian states hosting exam centres, updating results immediately upon selection.
+* **Responsive Data Table**:
+  * Modern beige/zinc header (`#FAF8F5`) matching approved design specifications.
+  * Columns: Centre Code (clean monospace font), bold Exam Centre Name, City, State, and Appointed AMP Observer.
+  * Observer fallback indicator (*"To be appointed"* in muted text) when unassigned.
+* **Paginated Navigation**:
+  * Server-side pagination with 25 records per page, page counters, and previous/next controls.
+* **Streamlined Page Footer**:
+  * Integrated with `Footer` using `hidePreFooter={true}` to hide promotional app sections and keep focus on exam centre directory data.
+
+#### 2. Navbar Integration
+* **Navigation Header (`src/components/layout/navbar.tsx`)**:
+  * Added **"Exam Centres List"** linking to `/Exam_Centre_List` under the **"About NTS"** dropdown menu for both desktop and mobile layouts.
+
+#### 3. Backend API & Next.js Proxy Route (Strict Stored Procedure Execution)
+* **Next.js Proxy Route (`src/app/api/exam-center/public-list/route.ts`)**:
+  * Proxies public requests securely to the backend Express API.
+* **Express API Route (`API/src/routes/web/examCenter.routes.js`)**:
+  * Added public route `GET /api/web/exam-center/public-list`.
+* **Controller & Service Layer (`API/src/controllers/examCenter.controller.js` & `API/src/services/examCenter.service.js`)**:
+  * Added `getPublicList` and `getPublicExamCentresList`.
+  * **Strict zero inline SQL query architecture**: All data and distinct state lists are returned directly via multi-result-set stored procedure execution (`EXAMCENTRE.sp_Public_GetExamCentresList`).
+
+#### 4. Database Stored Procedures
+* **Stored Procedures (`EXAMCENTRE.sp_Public_GetExamCentresList` & `EXAMCENTRE.sp_Public_GetExamCentresStates`)**:
+  * Stored procedure supporting parameterized `@Search`, `@State`, `@City`, `@PageNumber`, and `@PageSize`.
+  * Employs `COUNT(DISTINCT ec.Id)` to ensure strictly accurate counts when multiple observers exist.
+  * Delivers Result Set 1 (centres) and Result Set 2 (distinct states).
+  * Standardized patch script: `database/patch_v0.4.0_sp_Public_GetExamCentresList.sql`.
+
+---
+
+## Release Notes — Version 0.3.9 (Exam Centre Portal Frame, Sidebar Layout & Return Address Slip Asset Patch)
+**Release Date:** October 22, 2026
+
+---
+
+### 📌 Version 0.3.9 Overview
+**AMP NTS Web Application (v0.3.9)** is a focused frontend and static asset patch providing the missing **Exam Centre Portal Layout** (`layout.tsx`), the responsive maroon sidebar navigation (`ExamCentreSidebar.tsx`), the portal top navbar (`ExamCentreTopBar.tsx`), and the official return dispatch address slip PDF (`public/PlainAddress.pdf`), fixing the 404 download issue in production.
+
+---
+
+### 🚀 What's New in Version 0.3.9
+
+#### 1. Exam Centre Portal Layout & Navigation Frame
+* **App Router Layout (`src/app/portal/exam-centre/layout.tsx`)**:
+  * Wraps the Exam Centre dashboard in the two-pane portal shell.
+  * Restores the desktop side navigation drawer and responsive mobile menu.
+* **Exam Centre Sidebar (`src/components/exam-centre/ExamCentreSidebar.tsx`)**:
+  * AMP-branded maroon sidebar (`#4A0D15`) with the official AMP logo, active "Dashboard" route link under "OVERVIEW", collapse toggle, and system health status badge.
+* **Exam Centre Top Bar (`src/components/exam-centre/ExamCentreTopBar.tsx`)**:
+  * Top bar displaying live session data (contact person name, centre name, centre code, profile dropdown, and sign-out action).
+
+#### 2. Return Address Slip PDF Asset
+* **Asset (`public/PlainAddress.pdf`)**:
+  * Added the official physical address slip PDF to the `public/` directory.
+  * **Fixes Production 404**: Clicking "Download Address Slip" on the Exam Centre Dashboard (`AmpOfficeAddressSection.tsx`) now directly opens/downloads the address slip without errors.
+* **Sidebar Logo Asset (`public/amp_LogoNew.png`)**:
+  * Bundled the official logo referenced in the portal sidebar.
+
+---
+
+## Release Notes — Version 0.3.8 (Exam Centre Operations, Question Papers Matrix 5x6, Mandatory Dispatch Validations, Dynamic OMR Links & Two-Script Database Packaging)
+**Release Date:** October 20, 2026
+
+---
+
+### 📌 Version 0.3.8 Overview
+**AMP NTS Web Application (v0.3.8)** brings major operational refinements to the **Exam Centre Dashboard** and **Admin Exam Centre Operations**, adds an interactive 5×6 Question Papers Matrix Manager, enforces frontend mandatory validations on Head Office dispatch/receipt, dynamically connects OMR download buttons to CMS, standardizes database packaging according to client infrastructure standards (**Target Database: `AMPWorld`**), secures all backend admin routes, and aligns web attendance default states to Absent.
+
+---
+
+### 🚀 What's New in Version 0.3.8
+
+#### 1. Question Papers Matrix (5x6) Manager & Dynamic Filtering
+* **Admin CMS Interactive Table (Tab 3)**:
+  * Restructured Global Settings drawer into a 3-tab layout: Guidelines/Video, OMR Links, and Question Papers Matrix.
+  * Direct per-cell input table for 5 Class rows × 6 Medium columns with a live `X / 20 Papers Linked` progress counter.
+  * Backed by `QUESTION_PAPERS_MATRIX` in `EXAMCENTRE.ExamCentreGlobalConfig` via `sp_ExamCentre_SaveGlobalConfig`.
+* **Exam Centre Dashboard Question Papers Downloads**:
+  * Dynamic class allocation filtering: only shows paper download rows for classes that have registered candidates at the exam centre.
+  * Standardized column order: `Class`, `English`, `Hindi`, `Urdu`, `Gujarati`, `Bengali`, `Tamil`.
+  * Direct download links opening in a new tab (`target="_blank"`), with in-card schedule notice fallback when links are pending.
+
+#### 2. Dynamic OMR Sheet Section & Admin Validations
+* **Dynamic OMR Download Links**:
+  * Both **"Download Sample"** and **"Download OMR Sheet"** are dynamically connected to CMS keys `SAMPLE_OMR_URL` and `ACTUAL_OMR_URL`.
+  * Opens Google Drive links directly in a new tab; cleanly falls back to the in-card "available soon" banner if unconfigured.
+  * Required sheet count (`Total number of OMR Sheet required: 36`) dynamically loads live from database allocations.
+* **Admin Operations Modal Mandatory Validations**:
+  * Enforced frontend mandatory validation for Tab 1 (OMR Dispatch: Date, Dispatched Count > 0, SPOC Name, Vendor Name, Tracking No., Remarks) and Tab 3 (HO Receipt: Date, Received Count >= 0, Receiving Officer Name, Verification Remarks) with dynamic red asterisks and error highlight borders.
+  * One-click download of official Single-Sheet Attendance Excel reports (`.xlsx`).
+
+#### 3. Exam Centre Dashboard Polish & Attendance Default to Absent
+* **Orientation Video & Clean In-Card Alerts**:
+  * Restored Orientation Video row in `ExamGuidelinesSection.tsx` with a `[ 📹 Watch Video ]` button and dedicated in-card notice banner.
+  * Removed redundant bottom-right floating pill toasts across all dashboard sections.
+* **Attendance Sheet Standardization & Default to Absent**:
+  * Defaulted unrecorded student attendance records to **Absent** (`0` / `false`) instead of Present (`1`) across `EXAMCENTRE.sp_ExamCentre_GetStudentsForAttendance`, table schema default, and frontend sample rosters.
+  * Invigilators can physically verify and mark present students individually or use the "Mark All Present" shortcut.
+  * Cleaned up obsolete notes and relocated operational time limit warning directly into the Important Note card.
+
+#### 4. Client Standard Compliance & Two-Script Database Packaging
+* **Target Database:** Formatted all release scripts to target **`AMPWorld`**.
+* **Zero Inline SQL:** 100% of database interactions call parameterized stored procedures under `EXAMCENTRE.sp_...`.
+* **Two Consolidated Scripts (`database/`)**:
+  * `database/01_tables_schema.sql`: Clean DDL creating and updating tables, indexes, and seeded config keys (including `ORIENTATION_VIDEO_URL`, OMR links, and `QUESTION_PAPERS_MATRIX`).
+  * `database/02_stored_procedures.sql`: All 16 stored procedures consolidated under a single `USE AMPWorld;` header, strictly formatted with `DROP PROCEDURE IF EXISTS ...; GO CREATE PROCEDURE ...; GO`.
+
+#### 5. Security & Admin Routing
+* **Standardized Admin URL**: Created `/admin/exam-centre-operations` matching production URL routing requirements.
+* **Secured Admin API Routes**: Attached `verifyJWT` and `authorizeRoles('Admin', 'SuperAdmin')` across all admin exam centre endpoints in `API/src/routes/web/admin/examCenter.routes.js`.
+
+---
+
+## Release Notes — Version 0.3.7 (Hall Ticket Terminology Standardization, Exam Centre Operations & Modal Styling Alignment)
+**Release Date:** October 15, 2026
+
+---
+
+### 📌 Version 0.3.7 Overview
+**AMP NTS Web Application (v0.3.7)** completes platform-wide terminology standardization by renaming all legacy references to "Admit Card" / "Admit Cards" across the entire public web application and navigation timeline to **"Hall Ticket" / "Hall Tickets"**. Additionally, this release harmonizes typography and input weight styling across the **Exam Centre Operations** administrative control portal and modals, ensuring clean, normal font weights for inputs and consistent portal styling.
+
+---
+
+### 🚀 What's New in Version 0.3.7
+
+#### 1. Platform-Wide "Hall Ticket" Terminology Standardization
+* **Important Dates Timeline (`src/components/ui/DatesTimeline.tsx`)**:
+  * Updated key milestone card title from `"Admit Card Release"` to **"Hall Ticket Release"**.
+  * Updated card navigation anchor ID from `#admit-card` to `#hall-ticket`.
+* **Important Dates Student Notes (`src/components/ui/DatesStudentNotes.tsx`)**:
+  * Updated instructions to direct students to check **"hall ticket download links"** on their registered mobile numbers and emails.
+* **Contact Support Desk (`src/app/(public)/Contact/page.tsx`)**:
+  * Renamed the primary support inquiry card from `"Admit Card & Exam Day Guidelines"` to **"Hall Ticket & Exam Day Guidelines"**.
+* **About NTS Overview (`src/app/(public)/About_NTS/page.tsx`)**:
+  * Updated registered student alerts bullet to **"hall ticket alerts"**.
+* **AMP World Mobile App Showcase (`src/app/(public)/AMP_World_App/page.tsx`)**:
+  * Updated digital exam feature badge to **"Digital Hall Ticket"**.
+* **Zero Residual References**:
+  * Performed project-wide deep search verifying 0 remaining occurrences of "admit card" or "admit cards".
+
+#### 2. Exam Centre Operations & Modal Styling Alignment
+* **Input Font Weight Normalization**:
+  * Standardized modal input text and placeholders to `font-normal` (regular weight) rather than bold text in `AdminExamCentreOperationsModal.tsx`, keeping field labels bold and prominent.
+* **Typography Alignment with Exam Centre Dashboard**:
+  * Aligned font hierarchy, spacing, badge styling, and layout structure between `/portal/admin/exam-centre-operations` and `/portal/exam-centre/dashboard`.
+
+#### 3. Single-Sheet Attendance Excel Export (`exceljs`)
+* Integrated branded single-sheet attendance list export with maroon `#610D17` header, auto-fit column widths, and Excel auto-filters.
+
+---
+
+## Release Notes — Version 0.3.6 (Exam Centre OMR Lifecycle Tracking, Attendance Sheet PDF & Portal Header Synchronization)
+**Release Date:** October 13, 2026
+
+---
+
+### 📌 Version 0.3.6 Overview
+**AMP NTS Web Application (v0.3.6)** delivers full-cycle operational readiness for the **Exam Centre Portal** (`/portal/exam-centre/dashboard`). This release introduces complete 2-stage OMR tracking (Head Office inbound dispatch confirmation & Exam Centre outbound return shipment), integrates official MSSQL stored procedures (`EXAMCENTRE.sp_ExamCentre_GetOmrTracking`, `sp_ExamCentre_SaveOmrReceipt`, `sp_ExamCentre_SaveOmrReturnDispatch`), adds dynamic branded **Attendance Sheet PDF generation** with multi-page physical stamp & authority signatory blocks, enforces empty default counts until entered, and harmonizes UI and header branding across the portal.
+
+---
+
+### 🚀 What's New in Version 0.3.6
+
+#### 1. Two-Stage OMR Tracking Lifecycle
+* **Stage 1 (Head Office ➔ Exam Centre - Inbound)**:
+  * View-only details for OMR Dispatch from Head Office: Dispatched Status, Dispatch Date, Total OMR Sheets Dispatched (`HoDispatchedCount`), SPOC Name, Vendor Name, Tracking AWB Number, and Remarks.
+  * Interactive Exam Centre confirmation: `OMR Received` checkbox validation, Received Date, SPOC Person Name, and Remark.
+  * Direct Google Drive link integration for official "Important Instructions".
+* **Stage 2 (Exam Centre ➔ Head Office - Outbound Return)**:
+  * AMP Head Office physical delivery address card with complete courier instructions.
+  * Return dispatch form: `OMR Dispatched` checkbox, Dispatch Date, Total OMR Sheets Dispatched (`CentreDispatchedCount` editable number input), SPOC Name, Vendor Name, Tracking Number, and Remark.
+  * View-only receipt confirmation card: displays status and verified count (`HoReceivedCount`) when Head Office logs receipt.
+* **Accurate Count Defaulting**:
+  * Eliminated unintended fallbacks to `capacityAllocated`.
+  * Total OMR sheets dispatched and received fields remain completely blank (`""`) until an actual count is recorded in the database.
+
+#### 2. Official Multi-Page Attendance Sheet PDF Generator
+* **Client-Side Generation (`src/lib/pdf/generateAttendanceSheetPdf.ts`)**:
+  * Generates high-resolution, print-ready A4 PDF directly in the browser via `jspdf` and `jspdf-autotable`.
+  * Dual official header branding with intrinsic aspect ratio matching for AMP World and NTS 2026 logos.
+  * Exam Centre summary table displaying Centre Name, Code, and Total Candidates.
+  * 8-column candidate attendance table with dedicated blank physical signature cells.
+* **All-Page Stamp & Authority Signatory Block**:
+  * Official stamping box labeled `"Exam Centre / College Stamp & Authority Signatory"` rendered at the bottom right of **every single page**.
+  * Reserved `48mm` bottom table margin in `autoTable`, creating over `32mm` of clear vertical clearance above the stamp block for physical stamping and signing.
+  * Corrected candidate count summary typo (*"Number of Candidates Present"*).
+  * Running footer with copyright `© 2026 - AMP World` and dynamic pagination `Page X of Y`.
+
+#### 3. Database Schema & Stored Procedures
+* **Unified Tracking Table (`database/omr_tracking_sp.sql` / `API/database/omr_tracking_sp.sql`)**:
+  * Created `EXAMCENTRE.ExamCentreOmrTracking` on `AMPWorld_team` supporting both inbound and outbound tracking stages:
+    * `HoDispatched`, `HoDispatchDate`, `HoSpocName`, `HoVendorName`, `HoTrackingNumber`, `HoRemark`, `HoDispatchedCount`
+    * `CentreReceived`, `CentreReceivedDate`, `CentreReceivedSpocName`, `CentreReceivedRemark`
+    * `CentreDispatched`, `CentreDispatchDate`, `CentreSpocName`, `CentreVendorName`, `CentreTrackingNumber`, `CentreRemark`, `CentreDispatchedCount`
+    * `HoReceived`, `HoReceivedDate`, `HoReceivedSpocName`, `HoReceivedRemark`, `HoReceivedCount`
+    * Audit columns: `UpdatedByPhone`, `UpdatedAt`
+* **Dedicated Stored Procedures**:
+  * `EXAMCENTRE.sp_ExamCentre_GetOmrTracking`: Retrieves unified OMR lifecycle tracking data by `ExamCentreCode`.
+  * `EXAMCENTRE.sp_ExamCentre_SaveOmrReceipt`: Records physical receipt confirmation by the Exam Centre.
+  * `EXAMCENTRE.sp_ExamCentre_SaveOmrReturnDispatch`: Records outbound return courier details and sheet counts by the Exam Centre.
+
+#### 4. UI & Portal Synchronization
+* **Header & Sidebar Alignment**:
+  * Updated sidebar logo to `/amp_LogoNew.png` in a rounded white squircle across `ExamCentreSidebar.tsx` and `CmsSidebar.tsx`.
+  * Standardized header height to `h-[60px]`, added vertical hairline separator (`h-6 w-[1px] bg-white/20`), and standardized subtitle styling matching the Institution Portal.
+* **Guidelines Cleanup**:
+  * Removed outdated orientation video row from `ExamGuidelinesSection.tsx`.
+
+---
+
 ## Release Notes — Version 0.3.5 (Exam Centre Stored Procedures, SMS OTP & JWT Tenant-Isolation)
 **Release Date:** October 12, 2026
 

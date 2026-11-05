@@ -22,6 +22,7 @@ const navItems: NavItem[] = [
     label: "About NTS",
     children: [
       { label: "NTS Details", href: "/NTS_Details" },
+      { label: "Exam Centres List", href: "/Exam_Centre_List" },
       { label: "FAQ", href: "/FAQs" },
       { label: "Mock Papers", href: "/Mock_Papers" },
     ],

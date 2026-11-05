@@ -129,9 +129,9 @@ export default function DatesTimeline() {
       isExternal: false,
     },
     {
-      id: "admit-card",
+      id: "hall-ticket",
       step: "05",
-      title: "Admit Card Release",
+      title: "Hall Ticket Release",
       schedule: "30th November 2026",
       description:
         "Download your hall ticket containing roll number, category code, reporting instructions, and allocated exam center venue.",

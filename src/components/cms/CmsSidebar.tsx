@@ -86,7 +86,7 @@ export default function CmsSidebar({ onLogout }: SidebarProps) {
         <Link href="/portal/cms" className="flex items-center gap-2.5">
           <div className="h-8 w-8 rounded-lg bg-white p-1 flex items-center justify-center shadow-xs shrink-0">
             <Image
-              src="/amp_Logo.png"
+              src="/amp_LogoNew.png"
               alt="AMP Logo"
               width={26}
               height={26}
@@ -139,7 +139,7 @@ export default function CmsSidebar({ onLogout }: SidebarProps) {
             <Link href="/portal/cms" onClick={() => setIsMobileOpen(false)} className="flex items-center gap-2.5">
               <div className="h-9 w-9 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-xs shrink-0">
                 <Image
-                  src="/amp_Logo.png"
+                  src="/amp_LogoNew.png"
                   alt="AMP Logo"
                   width={28}
                   height={28}
@@ -251,7 +251,7 @@ export default function CmsSidebar({ onLogout }: SidebarProps) {
             <Link href="/portal/cms" className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-xs shrink-0">
                 <Image
-                  src="/amp_Logo.png"
+                  src="/amp_LogoNew.png"
                   alt="AMP Logo"
                   width={32}
                   height={32}

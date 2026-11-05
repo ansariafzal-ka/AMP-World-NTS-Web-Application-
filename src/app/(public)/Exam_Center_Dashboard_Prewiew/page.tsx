@@ -83,14 +83,19 @@ export default function ExamCenterDashboardPreviewPage() {
                 capacityAllocated={centre.capacityAllocated}
                 capacityTotal={centre.capacityTotal}
               />
-              <QuestionPapersSection />
+              <QuestionPapersSection allocations={centre.allocations} />
               <OmrSheetSection capacityAllocated={centre.capacityAllocated} centreCode={centre.code} />
               <SeatingArrangementSection />
               <AttendanceSheetSection
                 onOpenAttendanceSheet={handleOpenAttendanceSheet}
                 allocations={centre.allocations}
+                centreCode={centre.code}
+                centreName={centre.name}
               />
-              <AmpOfficeAddressSection centreCode={centre.code} />
+              <AmpOfficeAddressSection
+                centreCode={centre.code}
+                capacityAllocated={centre.capacityAllocated}
+              />
             </>
           )}
         </div>
