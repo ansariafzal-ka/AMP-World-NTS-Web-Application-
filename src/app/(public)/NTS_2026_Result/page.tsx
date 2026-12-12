@@ -5,7 +5,7 @@ import Footer from "@/components/layout/footer";
 export const metadata: Metadata = {
   title: "NTS 2026 Result - Coming Soon | AMP National Talent Search",
   description:
-    "Official Results for AMP National Talent Search (NTS) 2026. Results will be announced on 26 January 2027 by 7:00 PM.",
+    "Official Results for AMP National Talent Search (NTS) 2026. Results will be announced on 26 January 2027.",
 };
 
 export default function NTS2026ResultPage() {
@@ -39,7 +39,7 @@ export default function NTS2026ResultPage() {
 
             {/* Description */}
             <p className="mt-4 text-base sm:text-lg md:text-xl text-zinc-200 leading-relaxed font-normal max-w-2xl">
-              Results will be announced on 26 January 2027 by 7:00 PM.
+              Results will be announced on 26 January 2027.
             </p>
           </div>
         </section>
