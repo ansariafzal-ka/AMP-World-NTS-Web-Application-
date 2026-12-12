@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>AMP NTS Web Application — Release Document v0.4.0</title>
+  <title>AMP NTS Web Application — Release Document v0.4.2</title>
   <style>
     @page {
       size: A4 portrait;
@@ -151,19 +151,19 @@
 
   <div class="header-card">
     <div class="brand-eyebrow">Association of Muslim Professionals • National Talent Search 2026</div>
-    <h1>Release Document — Public Exam Centres Directory & Dynamic Search</h1>
+    <h1>Release Document — Home Hero Section Month Names Format Update</h1>
     <div class="meta-grid">
       <div class="meta-item">
         <strong>Release Version</strong>
-        <span>v0.4.0</span>
+        <span>v0.4.2</span>
       </div>
       <div class="meta-item">
         <strong>Release Date</strong>
-        <span>November 02, 2026</span>
+        <span>November 17, 2026</span>
       </div>
       <div class="meta-item">
-        <strong>Target Database</strong>
-        <span>AMPWorld (MSSQL)</span>
+        <strong>Release Type</strong>
+        <span>UI Date Formatting Standardization</span>
       </div>
       <div class="meta-item">
         <strong>Release Status</strong>
@@ -175,28 +175,16 @@
   <div class="section-title">1. Executive Summary & Highlights</div>
 
   <div class="highlight-card">
-    <h3>1. Public Exam Centres Directory (/Exam_Centre_List)</h3>
-    <p>Provides a public, read-only directory page for candidates, parents, and institutions nationwide to view exam venues, cities, and appointed AMP Observers for NTS 2026.</p>
+    <h3>Standardized Full Month Formatting (v0.4.2)</h3>
+    <p>Standardizes the month name representations inside the Home Page Hero Important Dates card:</p>
     <ul>
-      <li><strong>Official Header Branding:</strong> Enlarged official NTS 2026 logo, clean title, and official subtitle description.</li>
-      <li><strong>Maroon Category Banner:</strong> Category coverage for Schools, Junior Colleges, Senior Colleges, and Exam Date (05th Dec 2026).</li>
-      <li><strong>Dynamic Debounced Search:</strong> 300ms instant auto-search on typing across Code, Name, City, or Observer with quick-clear button.</li>
-      <li><strong>Dynamic State Filter:</strong> Dropdown populated with all active Indian States hosting exam centres.</li>
-      <li><strong>Clean Table:</strong> Monospace centre codes, bold names, city, state, observer indicator, and server-side 25/page pagination.</li>
+      <li><strong>Registration Open Date:</strong> <strong>Monday, 21 September 2026</strong> <em>(expanded from "21 Sep 2026")</em>.</li>
+      <li><strong>Registration Close Date:</strong> <strong>Monday, 07 December 2026</strong> <em>(expanded from "07 Dec 2026")</em>.</li>
+      <li>Ensures complete consistency with the other dates on the Hero card (December and January).</li>
     </ul>
   </div>
 
-  <div class="highlight-card">
-    <h3>2. Navigation & API Integration (100% Stored Procedures)</h3>
-    <ul>
-      <li><strong>Navbar:</strong> Added "Exam Centres List" under the "About NTS" dropdown for desktop and responsive mobile drawer navigation.</li>
-      <li><strong>Edge Proxy & Express Route:</strong> Added <code>/api/exam-center/public-list</code> and Express route <code>/api/web/exam-center/public-list</code>.</li>
-      <li><strong>Zero Inline SQL Queries:</strong> Controller and service layers strictly execute stored procedures. Result Set 1 returns centres and Result Set 2 returns states.</li>
-      <li><strong>Database Procedures:</strong> Packaged <code>EXAMCENTRE.sp_Public_GetExamCentresList</code> and standalone <code>EXAMCENTRE.sp_Public_GetExamCentresStates</code> in patch script.</li>
-    </ul>
-  </div>
-
-  <div class="section-title">2. File Manifest (v0.4.0 Patch)</div>
+  <div class="section-title">2. File Manifest (Patch Package)</div>
   <table>
     <thead>
       <tr>
@@ -207,44 +195,29 @@
     </thead>
     <tbody>
       <tr>
-        <td>Frontend Page</td>
-        <td><code>src/app/(public)/Exam_Centre_List/page.tsx</code></td>
-        <td>Public directory page with instant search & state filter</td>
+        <td>Public Landing Component</td>
+        <td><code>src/components/ui/hero-section.tsx</code></td>
+        <td>Expanded "Sep" to "September" and "Dec" to "December"</td>
       </tr>
       <tr>
-        <td>Proxy Route</td>
-        <td><code>src/app/api/exam-center/public-list/route.ts</code></td>
-        <td>Next.js proxy route for public directory queries</td>
+        <td>Documentation</td>
+        <td><code>RELEASE_DOC.md</code></td>
+        <td>Technical release documentation</td>
       </tr>
       <tr>
-        <td>Navbar Component</td>
-        <td><code>src/components/layout/navbar.tsx</code></td>
-        <td>Added "Exam Centres List" under "About NTS" dropdown</td>
+        <td>Documentation</td>
+        <td><code>RELEASE_DOC.html</code></td>
+        <td>HTML printable release document</td>
       </tr>
       <tr>
-        <td>Backend API</td>
-        <td><code>API/src/routes/web/examCenter.routes.js</code></td>
-        <td>Registered public endpoint /public-list</td>
+        <td>Documentation</td>
+        <td><code>RELEASE_DOC.pdf</code></td>
+        <td>Compiled PDF release document</td>
       </tr>
       <tr>
-        <td>Backend Controller</td>
-        <td><code>API/src/controllers/examCenter.controller.js</code></td>
-        <td>Controller handler getPublicList</td>
-      </tr>
-      <tr>
-        <td>Backend Service</td>
-        <td><code>API/src/services/examCenter.service.js</code></td>
-        <td>Service fetching paginated centres and distinct states</td>
-      </tr>
-      <tr>
-        <td>Database Script</td>
-        <td><code>database/patch_v0.4.0_sp_Public_GetExamCentresList.sql</code></td>
-        <td>Standalone patch script for stored procedure</td>
-      </tr>
-      <tr>
-        <td>Static Asset</td>
-        <td><code>public/nts-logo-2026.webp</code></td>
-        <td>Official NTS 2026 header logo image</td>
+        <td>Documentation</td>
+        <td><code>RELEASE_NOTES.md</code></td>
+        <td>Master release changelog</td>
       </tr>
     </tbody>
   </table>
@@ -254,24 +227,24 @@
   <div class="instruction-step">
     <div class="step-number">1</div>
     <div>
-      <strong>Database Update (Target: AMPWorld)</strong><br />
-      Execute <code>database/patch_v0.4.0_sp_Public_GetExamCentresList.sql</code> against MSSQL server on database <code>AMPWorld</code>.
+      <strong>Extract Patch Package</strong><br />
+      Extract <code>AMP_NTS_Hero_Month_Names_Update.zip</code> into the web application root directory to replace <code>src/components/ui/hero-section.tsx</code>.
     </div>
   </div>
 
   <div class="instruction-step">
     <div class="step-number">2</div>
     <div>
-      <strong>Extract Patch Files</strong><br />
-      Extract <code>AMP_NTS_Update_v0.4.0.zip</code> into the web application root directory to deploy the updated frontend and backend files.
+      <strong>Rebuild Next.js Application</strong><br />
+      Run <code>npm run build</code> in the project directory.
     </div>
   </div>
 
   <div class="instruction-step">
     <div class="step-number">3</div>
     <div>
-      <strong>Restart API & Rebuild Frontend</strong><br />
-      Restart the Express API (<code>pm2 restart amp-api</code>) and run Next.js build (<code>npm run build && pm2 restart amp-web</code>).
+      <strong>Restart Web Process</strong><br />
+      Restart Next.js in production (e.g. <code>pm2 restart amp-web</code>).
     </div>
   </div>
 

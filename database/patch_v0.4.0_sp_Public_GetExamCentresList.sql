@@ -4,7 +4,8 @@ GO
 -- ==============================================================================
 -- Stored Procedure 1: EXAMCENTRE.sp_Public_GetExamCentresList
 -- Purpose: Public read-only directory of approved exam centres with assigned AMP Observers
---          Filters out any test/dummy centres across all columns (case-insensitive).
+--          Filters strictly for active centres (Status = 'active'), non-deleted (IsDeleted = 0),
+--          and excludes any test/dummy centres across all columns (case-insensitive).
 --          Returns 2 Result Sets:
 --            Result Set 1: Paginated exam centres with TotalRecords
 --            Result Set 2: Distinct active states hosting exam centres
@@ -29,7 +30,7 @@ BEGIN
         ELSE NULL 
     END;
 
-    -- 1. Total matching count (strictly distinct centres, excluding test centres)
+    -- 1. Total matching count (strictly distinct active centres, excluding test centres)
     DECLARE @TotalRecords INT;
     SELECT @TotalRecords = COUNT(DISTINCT ec.Id)
     FROM EXAMCENTRE.ExamCentre ec
@@ -37,6 +38,8 @@ BEGIN
     LEFT JOIN MASTER.StateMaster s ON ec.StateId = s.StateId
     LEFT JOIN EXAMCENTRE.ExamCentreObserver obs ON ec.Id = obs.ExamCentreRefId AND obs.IsDeleted = 0
     WHERE ISNULL(ec.IsDeleted, 0) = 0
+      -- Only active centres
+      AND LOWER(ISNULL(ec.Status, '')) = 'active'
       -- Exclude test records across all columns (case-insensitive)
       AND UPPER(ISNULL(ec.ExamCentreCode, '')) NOT LIKE '%TEST%'
       AND UPPER(ISNULL(ec.CentreName, '')) NOT LIKE '%TEST%'
@@ -78,6 +81,8 @@ BEGIN
            ORDER BY sub.ObserverTypeId ASC, sub.Id ASC
        )
     WHERE ISNULL(ec.IsDeleted, 0) = 0
+      -- Only active centres
+      AND LOWER(ISNULL(ec.Status, '')) = 'active'
       -- Exclude test records across all columns (case-insensitive)
       AND UPPER(ISNULL(ec.ExamCentreCode, '')) NOT LIKE '%TEST%'
       AND UPPER(ISNULL(ec.CentreName, '')) NOT LIKE '%TEST%'
@@ -104,6 +109,7 @@ BEGIN
     FROM EXAMCENTRE.ExamCentre ec
     JOIN MASTER.StateMaster s ON ec.StateId = s.StateId
     WHERE ISNULL(ec.IsDeleted, 0) = 0 
+      AND LOWER(ISNULL(ec.Status, '')) = 'active'
       AND s.StateName IS NOT NULL
       AND UPPER(ISNULL(ec.ExamCentreCode, '')) NOT LIKE '%TEST%'
       AND UPPER(ISNULL(ec.CentreName, '')) NOT LIKE '%TEST%'
@@ -114,7 +120,7 @@ GO
 
 -- ==============================================================================
 -- Stored Procedure 2: EXAMCENTRE.sp_Public_GetExamCentresStates
--- Purpose: Standalone procedure to fetch distinct active states hosting exam centres
+-- Purpose: Standalone procedure to fetch distinct active states hosting active exam centres
 -- ==============================================================================
 CREATE OR ALTER PROCEDURE EXAMCENTRE.sp_Public_GetExamCentresStates
 AS
@@ -125,6 +131,7 @@ BEGIN
     FROM EXAMCENTRE.ExamCentre ec
     JOIN MASTER.StateMaster s ON ec.StateId = s.StateId
     WHERE ISNULL(ec.IsDeleted, 0) = 0 
+      AND LOWER(ISNULL(ec.Status, '')) = 'active'
       AND s.StateName IS NOT NULL
       AND UPPER(ISNULL(ec.ExamCentreCode, '')) NOT LIKE '%TEST%'
       AND UPPER(ISNULL(ec.CentreName, '')) NOT LIKE '%TEST%'

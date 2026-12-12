@@ -207,7 +207,7 @@ export default function OmrSheetSection({
 
         <ol className="space-y-3 list-decimal list-inside text-zinc-700 font-medium">
           <li>
-            OMR Sheet will be sent to any One Exam Centre in District Headquarter of your District/City between 26th November to 5th December 2026.
+            OMR Sheet will be sent to any One Exam Centre in District Headquarter of your District/City between 23rd November to 19th December 2026.
           </li>
           <li>
             You will be notified when it is available to collect it from Central Exam Centre at District Head Quarter.

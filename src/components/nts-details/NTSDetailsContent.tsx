@@ -290,7 +290,7 @@ export default function NTSDetailsContent() {
                   Confirmed Examination Date
                 </span>
                 <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">
-                  Saturday, 05th December 2026
+                  Saturday, 19th December 2026
                 </p>
                 <p className="text-xs sm:text-sm text-rose-100 mt-1">
                   Exams for all three categories (School, Junior College, Senior College) will be held simultaneously on the same day nationwide.
@@ -504,7 +504,7 @@ export default function NTSDetailsContent() {
                   </span>
                   <div>
                     <strong className="text-zinc-900 block font-semibold">Register & Track:</strong>
-                    <span>Apply under Student Tab and download Hall Ticket on Dec 1st.</span>
+                    <span>Apply under Student Tab and download Hall Ticket on Dec 14th.</span>
                   </div>
                 </div>
               </div>
@@ -622,7 +622,7 @@ export default function NTSDetailsContent() {
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#610D17]">Important Milestone</span>
                 <h2 className="text-xl sm:text-2xl font-bold text-zinc-900">
-                  Hall Tickets Release: Tuesday, 1st December 2026
+                  Hall Tickets Release: Monday, 14th December 2026
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-zinc-600 max-w-2xl">
                   Available for all registered candidates under the <em>“My Registration”</em> tab on the{" "}

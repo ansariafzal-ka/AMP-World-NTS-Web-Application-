@@ -31,8 +31,8 @@ export default function DatesHero() {
           <p className="mt-3 sm:mt-4 text-base sm:text-lg md:text-xl text-zinc-200 leading-relaxed font-normal max-w-3xl">
             Stay ahead and mark your calendars! The timeline for the AMP National Talent Search is
             designed to give you ample time to prepare, register, and excel. Registration opens on{" "}
-            <strong>20th September 2026</strong>, closes on <strong>20th November 2026</strong>, and
-            the nationwide exam takes place on <strong>5th December 2026</strong>.
+            <strong>20th September 2026</strong>, closes on <strong>7th December 2026</strong>, and
+            the nationwide exam takes place on <strong>19th December 2026</strong>.
           </p>
         </div>
 
@@ -42,7 +42,7 @@ export default function DatesHero() {
           <div className="rounded-2xl bg-white p-4 sm:p-5 lg:p-6 min-h-[140px] sm:min-h-[155px] lg:h-44 flex flex-col justify-between text-center shadow-md">
             <div>
               <span className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-zinc-900 leading-tight block">
-                21 Sep – 20 Nov
+                21 Sep – 07 Dec
               </span>
               <p className="mt-2 text-xs sm:text-sm text-zinc-600 font-medium">
                 Online Application Window
@@ -60,7 +60,7 @@ export default function DatesHero() {
           <div className="rounded-2xl border border-white/10 bg-white/[0.08] p-4 sm:p-5 lg:p-6 min-h-[140px] sm:min-h-[155px] lg:h-44 flex flex-col justify-between text-center backdrop-blur-xs">
             <div>
               <span className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white leading-tight block">
-                05 Dec 2026
+                19 Dec 2026
               </span>
               <p className="mt-2 text-xs sm:text-sm text-zinc-200 font-medium">
                 Nationwide Offline OMR Exam
@@ -81,7 +81,7 @@ export default function DatesHero() {
                 26 Jan 2027
               </span>
               <p className="mt-2 text-xs sm:text-sm text-zinc-600 font-medium">
-                Result and Counselling
+                Result
               </p>
             </div>
             <div className="flex items-center justify-center gap-2 pt-2.5 border-t border-zinc-100">

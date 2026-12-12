@@ -166,7 +166,7 @@ export async function generateAttendanceSheetPdf(data: AttendanceSheetData): Pro
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
   doc.setTextColor(15, 15, 15);
-  doc.text("Date : Saturday, 5th December 2026", margin, dateLineY);
+  doc.text("Date : Saturday, 19th December 2026", margin, dateLineY);
 
   const summaryTableStartY = dateLineY + 2.5;
 

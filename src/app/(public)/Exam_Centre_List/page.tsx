@@ -197,7 +197,7 @@ export default function ExamCentreListPage() {
                 </svg>
                 <div className="leading-tight">
                   <span className="text-[10px] uppercase font-bold text-rose-200/90 block tracking-wider">Exam Date</span>
-                  <span className="text-sm font-extrabold text-white tracking-wide">05th Dec 2026</span>
+                  <span className="text-sm font-extrabold text-white tracking-wide">19th Dec 2026</span>
                 </div>
               </div>
             </div>

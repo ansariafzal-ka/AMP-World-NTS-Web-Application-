@@ -989,7 +989,7 @@ BEGIN
         ELSE NULL 
     END;
 
-    -- 1. Total matching count (strictly distinct centres, excluding test centres)
+    -- 1. Total matching count (strictly distinct active centres, excluding test centres)
     DECLARE @TotalRecords INT;
     SELECT @TotalRecords = COUNT(DISTINCT ec.Id)
     FROM EXAMCENTRE.ExamCentre ec
@@ -997,6 +997,8 @@ BEGIN
     LEFT JOIN MASTER.StateMaster s ON ec.StateId = s.StateId
     LEFT JOIN EXAMCENTRE.ExamCentreObserver obs ON ec.Id = obs.ExamCentreRefId AND obs.IsDeleted = 0
     WHERE ISNULL(ec.IsDeleted, 0) = 0
+      -- Only active centres
+      AND LOWER(ISNULL(ec.Status, '')) = 'active'
       -- Exclude test records across all columns (case-insensitive)
       AND UPPER(ISNULL(ec.ExamCentreCode, '')) NOT LIKE '%TEST%'
       AND UPPER(ISNULL(ec.CentreName, '')) NOT LIKE '%TEST%'
@@ -1038,6 +1040,8 @@ BEGIN
            ORDER BY sub.ObserverTypeId ASC, sub.Id ASC
        )
     WHERE ISNULL(ec.IsDeleted, 0) = 0
+      -- Only active centres
+      AND LOWER(ISNULL(ec.Status, '')) = 'active'
       -- Exclude test records across all columns (case-insensitive)
       AND UPPER(ISNULL(ec.ExamCentreCode, '')) NOT LIKE '%TEST%'
       AND UPPER(ISNULL(ec.CentreName, '')) NOT LIKE '%TEST%'
@@ -1064,6 +1068,7 @@ BEGIN
     FROM EXAMCENTRE.ExamCentre ec
     JOIN MASTER.StateMaster s ON ec.StateId = s.StateId
     WHERE ISNULL(ec.IsDeleted, 0) = 0 
+      AND LOWER(ISNULL(ec.Status, '')) = 'active'
       AND s.StateName IS NOT NULL
       AND UPPER(ISNULL(ec.ExamCentreCode, '')) NOT LIKE '%TEST%'
       AND UPPER(ISNULL(ec.CentreName, '')) NOT LIKE '%TEST%'
@@ -1086,6 +1091,7 @@ BEGIN
     FROM EXAMCENTRE.ExamCentre ec
     JOIN MASTER.StateMaster s ON ec.StateId = s.StateId
     WHERE ISNULL(ec.IsDeleted, 0) = 0 
+      AND LOWER(ISNULL(ec.Status, '')) = 'active'
       AND s.StateName IS NOT NULL
       AND UPPER(ISNULL(ec.ExamCentreCode, '')) NOT LIKE '%TEST%'
       AND UPPER(ISNULL(ec.CentreName, '')) NOT LIKE '%TEST%'

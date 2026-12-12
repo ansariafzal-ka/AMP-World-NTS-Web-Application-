@@ -1,12 +1,60 @@
 # AMP National Talent Search (NTS) Web Application
 
-## Release Notes — Version 0.4.0 (Public Exam Centres Directory, Dynamic Instant Search & Navbar Integration)
-**Release Date:** November 02, 2026
+## Release Notes — Version 0.4.2 (Home Hero Section Month Names Format Update)
+**Release Date:** November 17, 2026
+
+---
+
+### 📌 Version 0.4.2 Overview
+**AMP NTS Web Application (v0.4.2)** updates the date formatting within the **Important Dates** section of the Home Page Hero component, expanding abbreviated month names (`Sep` and `Dec`) into full month names (`September` and `December`) for consistent styling and readability.
+
+### 🚀 What's New in Version 0.4.2
+* **Registration Open Date:** Expanded to **Monday, 21 September 2026** *(from "21 Sep 2026")*.
+* **Registration Close Date:** Expanded to **Monday, 07 December 2026** *(from "07 Dec 2026")*.
+* **Modified Component:** `src/components/ui/hero-section.tsx`.
+
+---
+
+## Release Notes — Version 0.4.1 (Nationwide Exam Date & Registration Deadline Extension)
+**Release Date:** November 13, 2026
+
+---
+
+### 📌 Version 0.4.1 Overview
+**AMP NTS Web Application (v0.4.1)** applies the official schedule extension for the **AMP National Talent Search (NTS) 2026** across all public web pages, informational sections, portal dashboards, guidelines, and PDF export generators.
+
+### 🚀 What's New in Version 0.4.1
+
+#### 1. Official Schedule Updates
+* **Exam Date:** **Saturday, 19th December 2026** *(extended from Saturday, 5th December 2026; labeled as New Exam Date on Home)*.
+* **Registration Deadline:** **Monday, 7th December 2026**.
+* **Hall Ticket Release:** **Monday, 14th December 2026** *(prominently added on Home hero dates & Timeline)*.
+* **OMR Sheet Distribution Start:** **Monday, 23rd November 2026** *(dispatched between 23rd Nov to 19th Dec 2026)*.
+* **Question Papers 24-hr Unlock:** **Friday, 18th December 2026 by 12:00 noon** *(Printing: 18th December 2026)*.
+* **Result Declaration:** **Tuesday, 26th January 2027** *(labeled cleanly as "Result")*.
+* **Attendance Sheet PDF Export:** Date aligned to **Date : Saturday, 19th December 2026**.
+
+#### 2. Modified Components & Files
+* **Landing & Hero:** `src/components/ui/hero-section.tsx`
+* **Exam Centre Directory:** `src/app/(public)/Exam_Centre_List/page.tsx`
+* **Important Dates Page & Components:** `src/app/(public)/Important_Dates/page.tsx`, `src/components/ui/DatesHero.tsx`, `src/components/ui/DatesTimeline.tsx`
+* **Global CTA Banner:** `src/components/ui/CtaBanner.tsx`
+* **FAQs:** `src/app/(public)/FAQs/page.tsx`, `src/components/faqs/FaqData.tsx`
+* **NTS Details:** `src/components/nts-details/NTSDetailsContent.tsx`
+* **Guidelines & Overview:** `src/components/ui/ExamDayGuidelines.tsx`, `src/components/ui/NTSAtAGlance.tsx`
+* **Mobile App Info:** `src/app/(public)/AMP_World_App/page.tsx`
+* **Exam Centre Dashboard:** `src/components/exam-center-dashboard/QuestionPapersSection.tsx`, `src/components/exam-center-dashboard/OmrSheetSection.tsx`
+* **Attendance Sheet PDF Generator:** `src/lib/pdf/generateAttendanceSheetPdf.ts`
+
+---
+
+## Release Notes — Version 0.4.0 (Public Exam Centres Directory, Dynamic Instant Search & Active Status Integration)
+**Release Date:** November 06, 2026
 
 ---
 
 ### 📌 Version 0.4.0 Overview
-**AMP NTS Web Application (v0.4.0)** introduces the public, read-only **Exam Centres List Directory** (`/Exam_Centre_List`) allowing candidates, parents, and institutions nationwide to view exam centre venues, city locations, and appointed AMP Observers for the offline National Talent Search (NTS) 2026 examination. It features real-time dynamic debounced search, participating state filters, responsive table layout, server-side indexed pagination, and direct integration into the public Navbar under "About NTS".
+**AMP NTS Web Application (v0.4.0)** introduces the public, read-only **Exam Centres List Directory** (`/Exam_Centre_List`) allowing candidates, parents, and institutions nationwide to view exam centre venues, district locations, and appointed AMP Observers for the offline National Talent Search (NTS) 2026 examination. It features real-time dynamic debounced search, participating state filters, strict active-only centre filtering (`Status = 'active'`), automatic test/dummy record exclusion, standardized District column mapping, responsive table layout, server-side indexed pagination, zero-inline-SQL architecture, and direct integration into the public Navbar under "About NTS".
 
 ---
 
@@ -18,14 +66,20 @@
   * Official NTS 2026 branding with enlarged logo and official subtitle (*"List of examination centres, locations, and appointed observers for AMP National Talent Search 2026."*).
   * Category and exam date ribbon (`#610D17`) displaying Schools (8th, 9th & 10th), Junior / Intermediate Colleges (11th & 12th), Senior / Degree Colleges (Undergraduate), and the exam date (**05th Dec 2026**).
 * **Real-Time Dynamic Debounced Search**:
-  * Automatic search execution as user types (300ms debounce) across Centre Code, Centre Name, City, or Observer.
+  * Automatic search execution as user types (300ms debounce) across Centre Code, Centre Name, District, or Observer.
   * No manual search button required.
   * Inline one-click clear button (`×`) when text is entered.
+* **Strict Active-Only Filtering (`Status = 'active'`)**:
+  * Strictly displays only active centres. Centres newly activated by administrators become visible on the public page automatically and immediately in real time.
+* **Comprehensive Test/Dummy Exclusion**:
+  * Automatically filters out all test/dummy centres across all columns (`UPPER(...) NOT LIKE '%TEST%'`) in both the listings and the state dropdown.
+* **District Column Standardized**:
+  * Renamed from City to **District** across the table header, search placeholder, and API mapping (`DistrictMaster.DistrictName`).
 * **Dynamic State Filter**:
   * Dropdown populated with all active Indian states hosting exam centres, updating results immediately upon selection.
 * **Responsive Data Table**:
   * Modern beige/zinc header (`#FAF8F5`) matching approved design specifications.
-  * Columns: Centre Code (clean monospace font), bold Exam Centre Name, City, State, and Appointed AMP Observer.
+  * Columns: Centre Code (clean monospace font), bold Exam Centre Name, District, State, and Appointed AMP Observer.
   * Observer fallback indicator (*"To be appointed"* in muted text) when unassigned.
 * **Paginated Navigation**:
   * Server-side pagination with 25 records per page, page counters, and previous/next controls.
@@ -36,7 +90,7 @@
 * **Navigation Header (`src/components/layout/navbar.tsx`)**:
   * Added **"Exam Centres List"** linking to `/Exam_Centre_List` under the **"About NTS"** dropdown menu for both desktop and mobile layouts.
 
-#### 3. Backend API & Next.js Proxy Route (Strict Stored Procedure Execution)
+#### 3. Backend API & Next.js Proxy Route (Strict Stored Procedure Execution - Zero Inline SQL)
 * **Next.js Proxy Route (`src/app/api/exam-center/public-list/route.ts`)**:
   * Proxies public requests securely to the backend Express API.
 * **Express API Route (`API/src/routes/web/examCenter.routes.js`)**:
@@ -48,8 +102,10 @@
 #### 4. Database Stored Procedures
 * **Stored Procedures (`EXAMCENTRE.sp_Public_GetExamCentresList` & `EXAMCENTRE.sp_Public_GetExamCentresStates`)**:
   * Stored procedure supporting parameterized `@Search`, `@State`, `@City`, `@PageNumber`, and `@PageSize`.
+  * Filters strictly for `LOWER(ISNULL(ec.Status, '')) = 'active'` and `ISNULL(ec.IsDeleted, 0) = 0`.
+  * Excludes test records across all columns.
   * Employs `COUNT(DISTINCT ec.Id)` to ensure strictly accurate counts when multiple observers exist.
-  * Delivers Result Set 1 (centres) and Result Set 2 (distinct states).
+  * Delivers Result Set 1 (centres with District) and Result Set 2 (distinct active states).
   * Standardized patch script: `database/patch_v0.4.0_sp_Public_GetExamCentresList.sql`.
 
 ---

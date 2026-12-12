@@ -88,7 +88,7 @@ export default function DatesTimeline() {
       id: "omr-distribution",
       step: "03",
       title: "OMR Sheet Distribution",
-      schedule: "5th November 2026",
+      schedule: "23rd November 2026",
       description:
         "Physical OMR answer sheets, candidate roll verification lists, and examination materials are dispatched and distributed to 1,500+ verified test centres nationwide.",
       icon: (
@@ -110,7 +110,7 @@ export default function DatesTimeline() {
       id: "registration-closes",
       step: "04",
       title: "Registration Closes",
-      schedule: "20th November 2026",
+      schedule: "7th December 2026",
       description:
         "Final deadline for submission of student application forms and institutional candidate batches to appear for AMP NTS 2026. Portal closes at midnight.",
       icon: (
@@ -132,7 +132,7 @@ export default function DatesTimeline() {
       id: "hall-ticket",
       step: "05",
       title: "Hall Ticket Release",
-      schedule: "30th November 2026",
+      schedule: "14th December 2026",
       description:
         "Download your hall ticket containing roll number, category code, reporting instructions, and allocated exam center venue.",
       icon: (
@@ -154,7 +154,7 @@ export default function DatesTimeline() {
       id: "exam-date",
       step: "06",
       title: "AMP National Talent Search 2026 Exam",
-      schedule: "5th December 2026",
+      schedule: "19th December 2026",
       description:
         "The nationwide physical offline pen & paper examination will be held simultaneously on a single designated day across all categories nationwide.",
       icon: (

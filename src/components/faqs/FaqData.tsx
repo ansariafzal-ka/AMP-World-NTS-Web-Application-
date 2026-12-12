@@ -343,7 +343,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
               Yes, simply go to <strong>My Registration Details Tab</strong> on AMP World mobile app, and click edit to make the relevant changes.
             </p>
             <p className="font-semibold text-[#610D17]">
-              The edit can only be done till the last date of Registration i.e., Friday, 20th November 2026.
+              The edit can only be done till the last date of Registration i.e., Monday, 7th December 2026.
             </p>
           </div>
         ),
@@ -476,7 +476,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           "Exams for all categories will be held on the same day.",
           "The question paper will consist of 100 multiple-choice questions (MCQs).",
           <span><strong>Note:</strong> This year there will be No Online Exam for NTS 2026.</span>,
-          <span><strong>Exam Date:</strong> Saturday, 5th December 2026</span>,
+          <span><strong>Exam Date:</strong> Saturday, 19th December 2026</span>,
         ],
       },
       {

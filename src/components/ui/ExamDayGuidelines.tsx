@@ -43,7 +43,7 @@ export default function ExamDayGuidelines() {
               <tbody className="divide-y divide-zinc-200">
                 <tr className="hover:bg-zinc-50/70">
                   <td className="py-3 px-4 font-semibold text-zinc-900">NTS 2026 Exam Date</td>
-                  <td className="py-3 px-4 font-bold text-[#610D17]">5th December 2026</td>
+                  <td className="py-3 px-4 font-bold text-[#610D17]">19th December 2026</td>
                 </tr>
                 <tr className="hover:bg-zinc-50/70">
                   <td className="py-3 px-4 font-semibold text-zinc-900">Duration of NTS 2026 exam</td>
