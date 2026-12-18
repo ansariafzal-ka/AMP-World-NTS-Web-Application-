@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>AMP NTS Web Application — Release Document v0.4.2</title>
+  <title>AMP NTS Web Application — Release Document v0.4.3</title>
   <style>
     @page {
       size: A4 portrait;
@@ -151,19 +151,19 @@
 
   <div class="header-card">
     <div class="brand-eyebrow">Association of Muslim Professionals • National Talent Search 2026</div>
-    <h1>Release Document — Home Hero Section Month Names Format Update</h1>
+    <h1>Release Document — NTS 2026 Official Results Coming Soon Page</h1>
     <div class="meta-grid">
       <div class="meta-item">
         <strong>Release Version</strong>
-        <span>v0.4.2</span>
+        <span>v0.4.3</span>
       </div>
       <div class="meta-item">
         <strong>Release Date</strong>
-        <span>November 17, 2026</span>
+        <span>December 12, 2026</span>
       </div>
       <div class="meta-item">
         <strong>Release Type</strong>
-        <span>UI Date Formatting Standardization</span>
+        <span>New Public Page</span>
       </div>
       <div class="meta-item">
         <strong>Release Status</strong>
@@ -175,16 +175,18 @@
   <div class="section-title">1. Executive Summary & Highlights</div>
 
   <div class="highlight-card">
-    <h3>Standardized Full Month Formatting (v0.4.2)</h3>
-    <p>Standardizes the month name representations inside the Home Page Hero Important Dates card:</p>
+    <h3>NTS 2026 Results Coming Soon Page (/NTS_2026_Result)</h3>
+    <p>Introduces a dedicated public announcement page for the upcoming AMP National Talent Search 2026 Results:</p>
     <ul>
-      <li><strong>Registration Open Date:</strong> <strong>Monday, 21 September 2026</strong> <em>(expanded from "21 Sep 2026")</em>.</li>
-      <li><strong>Registration Close Date:</strong> <strong>Monday, 07 December 2026</strong> <em>(expanded from "07 Dec 2026")</em>.</li>
-      <li>Ensures complete consistency with the other dates on the Hero card (December and January).</li>
+      <li><strong>Route:</strong> <code>/NTS_2026_Result</code> (no navbar changes included).</li>
+      <li><strong>Badge:</strong> <code>OFFICIAL RESULTS - NTS 2026</code>.</li>
+      <li><strong>Title:</strong> <strong>National Talent Search 2026 Results Coming Soon</strong>.</li>
+      <li><strong>Description:</strong> <strong>Results will be announced on 26 January 2027.</strong></li>
+      <li><strong>Layout:</strong> Centered maroon gradient hero banner paired with the standard Navbar, "About the AMP World App" section, and Footer (no tabs or search input fields).</li>
     </ul>
   </div>
 
-  <div class="section-title">2. File Manifest (Patch Package)</div>
+  <div class="section-title">2. File Manifest (v0.4.3 Patch)</div>
   <table>
     <thead>
       <tr>
@@ -195,9 +197,9 @@
     </thead>
     <tbody>
       <tr>
-        <td>Public Landing Component</td>
-        <td><code>src/components/ui/hero-section.tsx</code></td>
-        <td>Expanded "Sep" to "September" and "Dec" to "December"</td>
+        <td>Public Page</td>
+        <td><code>src/app/(public)/NTS_2026_Result/page.tsx</code></td>
+        <td>New NTS 2026 Results Coming Soon page</td>
       </tr>
       <tr>
         <td>Documentation</td>
@@ -228,7 +230,7 @@
     <div class="step-number">1</div>
     <div>
       <strong>Extract Patch Package</strong><br />
-      Extract <code>AMP_NTS_Hero_Month_Names_Update.zip</code> into the web application root directory to replace <code>src/components/ui/hero-section.tsx</code>.
+      Extract <code>AMP_NTS_2026_Result_Page_v0.4.3.zip</code> into the web application root directory to add <code>src/app/(public)/NTS_2026_Result/page.tsx</code>.
     </div>
   </div>
 
@@ -244,7 +246,7 @@
     <div class="step-number">3</div>
     <div>
       <strong>Restart Web Process</strong><br />
-      Restart Next.js in production (e.g. <code>pm2 restart amp-web</code>).
+      Restart Next.js in production (e.g. <code>pm2 restart amp-web</code>) and verify at <code>/NTS_2026_Result</code>.
     </div>
   </div>
 

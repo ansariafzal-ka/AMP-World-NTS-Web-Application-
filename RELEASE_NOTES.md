@@ -1,5 +1,21 @@
 # AMP National Talent Search (NTS) Web Application
 
+## Release Notes — Version 0.4.3 (NTS 2026 Official Results Coming Soon Page)
+**Release Date:** December 12, 2026
+
+---
+
+### 📌 Version 0.4.3 Overview
+**AMP NTS Web Application (v0.4.3)** adds the dedicated public **NTS 2026 Result** coming soon page (`/NTS_2026_Result`) announcing the official result declaration date.
+
+### 🚀 What's New in Version 0.4.3
+* **New Public Page (`src/app/(public)/NTS_2026_Result/page.tsx`):**
+  * **Route:** `/NTS_2026_Result` (no Navbar changes).
+  * **Hero Section:** Official maroon gradient hero with badge (`OFFICIAL RESULTS - NTS 2026`), title (`National Talent Search 2026 Results Coming Soon`), and description (`Results will be announced on 26 January 2027.`).
+  * **Standard Layout:** Includes Navbar, **"About the AMP World App"** pre-footer section, and Footer without tabs or lookup fields.
+
+---
+
 ## Release Notes — Version 0.4.2 (Home Hero Section Month Names Format Update)
 **Release Date:** November 17, 2026
 
