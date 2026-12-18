@@ -133,8 +133,10 @@ export default function NTS2026ResultPage() {
                   </span>
                   <p className="text-sm sm:text-[15px] text-zinc-700 leading-relaxed flex-1">
                     <strong className="font-semibold text-zinc-900">Training Partner List:</strong>{" "}
-                    The list of available Training Partners is provided below. Please review the
-                    list before selecting your preferred Training Partner during registration.
+                    The list of available Training Partners is provided below.
+                    <br />
+                    Please review the list before selecting your preferred Training Partner during
+                    registration.
                   </p>
                 </li>
               </ol>
